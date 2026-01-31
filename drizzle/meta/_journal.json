@@ -1,5 +1,34 @@
 {
   "version": "7",
   "dialect": "mysql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1769866251052,
+      "tag": "0000_silky_wolfsbane",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1769866371918,
+      "tag": "0001_sloppy_metal_master",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1769866464374,
+      "tag": "0002_flippant_sunfire",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1769868386918,
+      "tag": "0003_overjoyed_micromax",
+      "breakpoints": true
+    }
+  ]
 }

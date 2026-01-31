@@ -1,0 +1,1 @@
+ALTER TABLE `users` MODIFY COLUMN `birthDate` varchar(10);

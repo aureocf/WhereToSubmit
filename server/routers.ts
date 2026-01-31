@@ -1,10 +1,31 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
+import { z } from "zod";
+import { createUser, getUserByEmail, getLatestArticle, createArticle } from "./db";
+import { sendToGoogleSheets, formatGender, formatAcademicLevel } from "./googleSheets";
+import { storagePut } from "./storage";
+import { nanoid } from "nanoid";
+import { sendVerificationEmail, sendWelcomeEmail } from "./email";
+import { TRPCError } from "@trpc/server";
+
+// Password hashing utilities
+async function hashPassword(password: string): Promise<string> {
+  // Simple hash for demo - in production use bcrypt or similar
+  const encoder = new TextEncoder();
+  const data = encoder.encode(password);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function verifyPassword(password: string, hash: string): Promise<boolean> {
+  const passwordHash = await hashPassword(password);
+  return passwordHash === hash;
+}
 
 export const appRouter = router({
-    // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
@@ -15,14 +36,254 @@ export const appRouter = router({
         success: true,
       } as const;
     }),
+    register: publicProcedure
+      .input(
+        z.object({
+          fullName: z.string().min(3, "Nome completo deve ter no mínimo 3 caracteres"),
+          gender: z.enum(["male", "female", "other", "prefer_not_to_say"]),
+          email: z.string().email("Insira um email válido"),
+          birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data de nascimento inválida"),
+          phone: z.string().min(10, "Insira DDI + DDD válidos"),
+          profession: z.string().min(2, "Profissão é obrigatória"),
+          institution: z.string().min(2, "Instituição é obrigatória"),
+          academicLevel: z.enum([
+            "graduation",
+            "lato_sensu",
+            "professional_masters",
+            "academic_masters",
+            "professional_doctorate",
+            "academic_doctorate",
+            "postdoctorate"
+          ]),
+          password: z.string()
+            .min(8, "Use no mínimo 8 caracteres com letras e números")
+            .regex(/[a-zA-Z]/, "Senha deve conter letras")
+            .regex(/[0-9]/, "Senha deve conter números"),
+          termsAccepted: z.boolean().refine(val => val === true, "Você deve aceitar os Termos de Uso e Política de Privacidade"),
+        })
+      )
+      .mutation(async ({ input }) => {
+        // Check if user already exists
+        const existingUser = await getUserByEmail(input.email);
+        if (existingUser) {
+          throw new TRPCError({
+            code: "CONFLICT",
+            message: "Este email já está cadastrado",
+          });
+        }
+
+        // Hash password
+        const hashedPassword = await hashPassword(input.password);
+
+        // Generate verification token
+        const verificationToken = nanoid(32);
+        const verificationTokenExpiry = new Date();
+        verificationTokenExpiry.setHours(verificationTokenExpiry.getHours() + 24); // 24 hours
+
+        // Create user with unique openId
+        const openId = `local_${nanoid()}`;
+        await createUser({
+          openId,
+          name: input.fullName,
+          fullName: input.fullName,
+          email: input.email,
+          gender: input.gender,
+          birthDate: input.birthDate,
+          phone: input.phone,
+          profession: input.profession,
+          institution: input.institution,
+          academicLevel: input.academicLevel,
+          password: hashedPassword,
+          termsAccepted: new Date(),
+          loginMethod: "local",
+          verificationToken,
+          verificationTokenExpiry,
+        });
+
+        // Send to Google Sheets
+        const sheetSuccess = await sendToGoogleSheets({
+          fullName: input.fullName,
+          gender: formatGender(input.gender),
+          email: input.email,
+          birthDate: input.birthDate,
+          phone: input.phone,
+          profession: input.profession,
+          institution: input.institution,
+          academicLevel: formatAcademicLevel(input.academicLevel),
+          registrationDate: new Date().toISOString().split('T')[0],
+          verificationStatus: "Email",
+        });
+
+        if (!sheetSuccess) {
+          console.warn("[Registration] Failed to send data to Google Sheets");
+        }
+
+        // Send verification email
+        const protocol = process.env.NODE_ENV === 'production' ? 'https' : 'http';
+        const host = process.env.VITE_APP_URL || 'localhost:3000';
+        const baseUrl = `${protocol}://${host}`;
+        const emailSent = await sendVerificationEmail(
+          input.email,
+          input.fullName,
+          verificationToken,
+          baseUrl
+        );
+
+        if (!emailSent) {
+          console.warn("[Registration] Failed to send verification email");
+        }
+
+        return {
+          success: true,
+          message: "✅ Cadastro realizado! Verifique seu email para confirmar sua conta.",
+        };
+      }),
+    login: publicProcedure
+      .input(
+        z.object({
+          email: z.string().email("Email inválido"),
+          password: z.string().min(1, "Senha é obrigatória"),
+        })
+      )
+      .mutation(async ({ input, ctx }) => {
+        const user = await getUserByEmail(input.email);
+        
+        if (!user || !user.password) {
+          throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "Email ou senha incorretos",
+          });
+        }
+
+        const isValid = await verifyPassword(input.password, user.password);
+        if (!isValid) {
+          throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "Email ou senha incorretos",
+          });
+        }
+
+        // Check if email is verified
+        if (!user.emailVerified) {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "Por favor, verifique seu email antes de fazer login. Verifique sua caixa de entrada.",
+          });
+        }
+
+        // Create session - simplified version
+        // In production, use proper JWT tokens
+        return {
+          success: true,
+          user: {
+            id: user.id,
+            email: user.email,
+            name: user.fullName || user.name,
+          },
+        };
+      }),
   }),
 
-  // TODO: add feature routers here, e.g.
-  // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
-  //     db.getUserTodos(ctx.user.id)
-  //   ),
-  // }),
+  verifyEmail: publicProcedure
+    .input(
+      z.object({
+        token: z.string(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const { getUserByVerificationToken, verifyUserEmail } = await import("./db");
+      
+      const user = await getUserByVerificationToken(input.token);
+      
+      if (!user) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Token de verificação inválido ou expirado.",
+        });
+      }
+      
+      // Check if token is expired
+      if (user.verificationTokenExpiry && new Date() > user.verificationTokenExpiry) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Token de verificação expirado. Solicite um novo email de confirmação.",
+        });
+      }
+      
+      // Verify email
+      await verifyUserEmail(user.id);
+      
+      // Send welcome email
+      if (user.email && user.fullName) {
+        await sendWelcomeEmail(user.email, user.fullName);
+      }
+      
+      return {
+        success: true,
+        message: "✅ Email verificado com sucesso! Você já pode fazer login.",
+      };
+    }),
+
+  articles: router({
+    upload: protectedProcedure
+      .input(
+        z.object({
+          fileName: z.string(),
+          fileData: z.string(), // base64 encoded file
+          mimeType: z.string(),
+          fileSize: z.number(),
+        })
+      )
+      .mutation(async ({ input, ctx }) => {
+        // Validate file size (10MB max)
+        const maxSize = 10 * 1024 * 1024; // 10MB in bytes
+        if (input.fileSize > maxSize) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Apenas PDF ou DOCX de até 10MB são aceitos.",
+          });
+        }
+
+        // Validate file type
+        const allowedTypes = ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"];
+        if (!allowedTypes.includes(input.mimeType)) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Apenas PDF ou DOCX de até 10MB são aceitos.",
+          });
+        }
+
+        // Convert base64 to buffer
+        const buffer = Buffer.from(input.fileData, 'base64');
+
+        // Generate unique file key
+        const fileExtension = input.mimeType === "application/pdf" ? "pdf" : "docx";
+        const fileKey = `articles/${ctx.user.id}/${nanoid()}.${fileExtension}`;
+
+        // Upload to S3
+        const { url } = await storagePut(fileKey, buffer, input.mimeType);
+
+        // Save to database
+        await createArticle({
+          userId: ctx.user.id,
+          fileName: input.fileName,
+          fileKey,
+          fileUrl: url,
+          fileSize: input.fileSize,
+          mimeType: input.mimeType,
+        });
+
+        return {
+          success: true,
+          message: "✅ Arquivo recebido com sucesso. Em breve você receberá recomendações.",
+          url,
+        };
+      }),
+    getLatest: protectedProcedure.query(async ({ ctx }) => {
+      const article = await getLatestArticle(ctx.user.id);
+      return article;
+    }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

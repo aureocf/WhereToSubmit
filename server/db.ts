@@ -1,11 +1,10 @@
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, articles, InsertArticle } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
-// Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
@@ -35,7 +34,7 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     };
     const updateSet: Record<string, unknown> = {};
 
-    const textFields = ["name", "email", "loginMethod"] as const;
+    const textFields = ["name", "email", "loginMethod", "fullName", "profession", "institution", "phone", "password"] as const;
     type TextField = (typeof textFields)[number];
 
     const assignNullable = (field: TextField) => {
@@ -58,6 +57,22 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     } else if (user.openId === ENV.ownerOpenId) {
       values.role = 'admin';
       updateSet.role = 'admin';
+    }
+    if (user.gender !== undefined) {
+      values.gender = user.gender;
+      updateSet.gender = user.gender;
+    }
+    if (user.birthDate !== undefined) {
+      values.birthDate = user.birthDate;
+      updateSet.birthDate = user.birthDate;
+    }
+    if (user.academicLevel !== undefined) {
+      values.academicLevel = user.academicLevel;
+      updateSet.academicLevel = user.academicLevel;
+    }
+    if (user.termsAccepted !== undefined) {
+      values.termsAccepted = user.termsAccepted;
+      updateSet.termsAccepted = user.termsAccepted;
     }
 
     if (!values.lastSignedIn) {
@@ -89,4 +104,95 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function getUserByEmail(email: string) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get user: database not available");
+    return undefined;
+  }
+
+  const result = await db.select().from(users).where(eq(users.email, email)).limit(1);
+
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createUser(user: InsertUser) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+
+  const result = await db.insert(users).values(user);
+  return result;
+}
+
+export async function createArticle(article: InsertArticle) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+
+  const result = await db.insert(articles).values(article);
+  return result;
+}
+
+export async function getUserArticles(userId: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get articles: database not available");
+    return [];
+  }
+
+  const result = await db
+    .select()
+    .from(articles)
+    .where(eq(articles.userId, userId))
+    .orderBy(desc(articles.uploadedAt));
+
+  return result;
+}
+
+export async function getLatestArticle(userId: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get article: database not available");
+    return undefined;
+  }
+
+  const result = await db
+    .select()
+    .from(articles)
+    .where(eq(articles.userId, userId))
+    .orderBy(desc(articles.uploadedAt))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getUserByVerificationToken(token: string) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get user: database not available");
+    return undefined;
+  }
+
+  const result = await db.select().from(users).where(eq(users.verificationToken, token)).limit(1);
+
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function verifyUserEmail(userId: number) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+
+  await db
+    .update(users)
+    .set({
+      emailVerified: new Date(),
+      verificationToken: null,
+      verificationTokenExpiry: null,
+    })
+    .where(eq(users.id, userId));
+}

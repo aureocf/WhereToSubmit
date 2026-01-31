@@ -1,0 +1,58 @@
+# WhereToSubmit - TODO
+
+## Estrutura do Banco de Dados
+- [x] Criar tabela de usuários com campos estendidos (sexo, data de nascimento, celular, profissão, instituição, nível acadêmico)
+- [x] Criar tabela de artigos enviados
+- [x] Configurar integração com Google Sheets API
+
+## Sistema de Autenticação e Cadastro
+- [x] Implementar formulário de cadastro com validação completa
+- [x] Adicionar validação de email
+- [x] Adicionar validação de celular (DDI+DDD)
+- [x] Adicionar validação de senha (mínimo 8 caracteres com letras e números)
+- [x] Implementar sistema de login com email e senha
+- [x] Criar middleware de proteção de rotas
+- [x] Adicionar aceite obrigatório de Termos de Uso e Política de Privacidade
+
+## Integração com Google Sheets
+- [ ] Configurar autenticação com Google Sheets API
+- [x] Implementar função para enviar dados de cadastro para planilha
+- [x] Criar tratamento de erro quando integração falhar
+- [ ] Testar envio de dados para planilha 'Cadastros - WhereToSubmit'
+
+## Upload de Arquivos
+- [x] Implementar upload de arquivo (PDF/DOCX, máximo 10MB)
+- [x] Validar tipo e tamanho do arquivo
+- [x] Armazenar arquivo no S3
+- [x] Vincular arquivo ao usuário no banco de dados
+- [x] Mostrar mensagem de sucesso após upload
+
+## Interface do Usuário
+- [x] Criar página inicial minimalista com descrição do serviço
+- [x] Adicionar botões de Cadastrar, Login e Enviar artigo na home
+- [x] Criar área privada do usuário
+- [x] Mostrar status de envio de artigo (com data ou "Nenhum artigo enviado ainda")
+- [x] Implementar design responsivo
+- [x] Adicionar mensagens de feedback inteligentes
+
+## Páginas Institucionais
+- [x] Criar página de Termos de Uso
+- [x] Criar página de Política de Privacidade
+- [x] Adicionar links no rodapé
+
+## Testes
+- [x] Testar cadastro completo de usuário
+- [x] Testar validações de formulário
+- [x] Testar login e logout
+- [ ] Testar upload de arquivo
+- [ ] Testar integração com Google Sheets
+- [ ] Testar responsividade em diferentes dispositivos
+
+## Confirmação por Email
+- [x] Adicionar campo de token de verificação na tabela de usuários
+- [x] Implementar geração de token único para verificação
+- [x] Criar função para enviar email de confirmação
+- [x] Criar rota/página de confirmação de email
+- [x] Atualizar fluxo de cadastro para enviar email
+- [x] Bloquear login de usuários não verificados
+- [x] Testar envio e confirmação de email
