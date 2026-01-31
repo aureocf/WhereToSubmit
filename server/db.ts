@@ -1,6 +1,6 @@
 import { eq, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, articles, InsertArticle, journalRecommendations, InsertJournalRecommendation } from "../drizzle/schema";
+import { InsertUser, users, articles, InsertArticle, journalRecommendations, InsertJournalRecommendation, favoriteJournals, InsertFavoriteJournal } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -415,4 +415,89 @@ export async function getArticleById(articleId: number) {
     .limit(1);
 
   return result.length > 0 ? result[0] : undefined;
+}
+
+/**
+ * Add journal to favorites
+ */
+export async function addFavoriteJournal(userId: number, recommendationId: number, notes?: string) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot add favorite: database not available");
+    return false;
+  }
+
+  try {
+    await db.insert(favoriteJournals).values({
+      userId,
+      recommendationId,
+      notes: notes || null,
+    });
+    return true;
+  } catch (error) {
+    console.error("[Database] Failed to add favorite:", error);
+    return false;
+  }
+}
+
+/**
+ * Remove journal from favorites
+ */
+export async function removeFavoriteJournal(userId: number, recommendationId: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot remove favorite: database not available");
+    return false;
+  }
+
+  try {
+    await db
+      .delete(favoriteJournals)
+      .where(
+        eq(favoriteJournals.userId, userId) && eq(favoriteJournals.recommendationId, recommendationId)
+      );
+    return true;
+  } catch (error) {
+    console.error("[Database] Failed to remove favorite:", error);
+    return false;
+  }
+}
+
+/**
+ * Get user's favorite journals
+ */
+export async function getFavoriteJournals(userId: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get favorites: database not available");
+    return [];
+  }
+
+  const favorites = await db
+    .select()
+    .from(favoriteJournals)
+    .where(eq(favoriteJournals.userId, userId))
+    .orderBy(desc(favoriteJournals.createdAt));
+
+  return favorites;
+}
+
+/**
+ * Check if journal is favorited by user
+ */
+export async function isFavoriteJournal(userId: number, recommendationId: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) {
+    return false;
+  }
+
+  const result = await db
+    .select()
+    .from(favoriteJournals)
+    .where(
+      eq(favoriteJournals.userId, userId) && eq(favoriteJournals.recommendationId, recommendationId)
+    )
+    .limit(1);
+
+  return result.length > 0;
 }

@@ -5,6 +5,7 @@ import { writeFile, unlink } from 'fs/promises';
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { nanoid } from 'nanoid';
+import mammoth from 'mammoth';
 
 const execAsync = promisify(exec);
 
@@ -57,6 +58,65 @@ export async function extractTextFromPDF(pdfUrl: string): Promise<string> {
     } catch (cleanupError) {
       console.warn('[PDF] Failed to clean up temp files:', cleanupError);
     }
+  }
+}
+
+/**
+ * Extract text from DOCX file using mammoth
+ */
+export async function extractTextFromDOCX(docxUrl: string): Promise<string> {
+  let tempDocxPath: string | null = null;
+  
+  try {
+    // Download DOCX to temp file
+    const response = await fetch(docxUrl);
+    if (!response.ok) {
+      throw new Error(`Failed to download DOCX: ${response.statusText}`);
+    }
+    
+    const docxBuffer = Buffer.from(await response.arrayBuffer());
+    
+    // Create temp file path
+    const tempId = nanoid();
+    tempDocxPath = join(tmpdir(), `article-${tempId}.docx`);
+    
+    // Save DOCX to temp file
+    await writeFile(tempDocxPath, docxBuffer);
+    
+    // Extract text using mammoth
+    const result = await mammoth.extractRawText({ path: tempDocxPath });
+    const text = result.value.trim();
+    
+    if (!text || text.length === 0) {
+      throw new Error('DOCX não contém texto extraível');
+    }
+    
+    console.log(`[DOCX] Successfully extracted ${text.length} characters from DOCX`);
+    return text;
+    
+  } catch (error) {
+    console.error('[DOCX] Failed to extract text:', error);
+    throw new Error('Falha ao extrair texto do DOCX');
+  } finally {
+    // Clean up temp file
+    try {
+      if (tempDocxPath) await unlink(tempDocxPath);
+    } catch (cleanupError) {
+      console.warn('[DOCX] Failed to clean up temp file:', cleanupError);
+    }
+  }
+}
+
+/**
+ * Extract text from article file (PDF or DOCX)
+ */
+export async function extractTextFromArticle(fileUrl: string, mimeType: string): Promise<string> {
+  if (mimeType === 'application/pdf') {
+    return extractTextFromPDF(fileUrl);
+  } else if (mimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+    return extractTextFromDOCX(fileUrl);
+  } else {
+    throw new Error(`Tipo de arquivo não suportado: ${mimeType}`);
   }
 }
 

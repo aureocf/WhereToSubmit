@@ -103,3 +103,17 @@ export const journalRecommendations = mysqlTable("journal_recommendations", {
 
 export type JournalRecommendation = typeof journalRecommendations.$inferSelect;
 export type InsertJournalRecommendation = typeof journalRecommendations.$inferInsert;
+
+/**
+ * Favorite journals table
+ */
+export const favoriteJournals = mysqlTable("favorite_journals", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  recommendationId: int("recommendationId").notNull(),
+  notes: text("notes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type FavoriteJournal = typeof favoriteJournals.$inferSelect;
+export type InsertFavoriteJournal = typeof favoriteJournals.$inferInsert;

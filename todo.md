@@ -170,3 +170,16 @@
 - [x] Criar componente de preview de PDF inline
 - [x] Integrar preview no Dashboard
 - [x] Adicionar feedback visual de validação no upload
+
+## Novas Funcionalidades - DOCX, Comparação e Favoritos
+- [x] Instalar biblioteca mammoth para extração de DOCX
+- [x] Implementar função extractTextFromDOCX
+- [x] Atualizar procedimento de análise para suportar DOCX
+- [x] Criar tabela de favoritos no schema
+- [x] Criar procedimentos tRPC para gerenciar favoritos
+- [x] Implementar componente de tabela comparativa de revistas
+- [x] Adicionar filtros por impact factor, acesso aberto e taxa de aceitação
+- [x] Integrar botão de favoritar nas recomendações
+- [x] Criar página ou seção de revistas favoritas
+- [x] Testar extração de DOCX com arquivo real
+- [x] Testar sistema de favoritos completo

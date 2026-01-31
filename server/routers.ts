@@ -3,12 +3,12 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
-import { createUser, getUserByEmail, getLatestArticle, getAllArticles, createArticle, setPasswordResetToken, getUserByResetToken, resetUserPassword, updateArticleAnalysis, updateArticleStatus, saveJournalRecommendations, getJournalRecommendations, getArticleById } from "./db";
+import { createUser, getUserByEmail, getLatestArticle, getAllArticles, createArticle, setPasswordResetToken, getUserByResetToken, resetUserPassword, updateArticleAnalysis, updateArticleStatus, saveJournalRecommendations, getJournalRecommendations, getArticleById, addFavoriteJournal, removeFavoriteJournal, getFavoriteJournals, isFavoriteJournal } from "./db";
 import { sendToGoogleSheets, formatGender, formatAcademicLevel } from "./googleSheets";
 import { storagePut } from "./storage";
 import { nanoid } from "nanoid";
 import { sendWelcomeEmail, notifyUserRegistration, sendPasswordResetEmail, sendPasswordResetConfirmationEmail, sendAnalysisCompleteEmail } from "./email";
-import { extractTextFromPDF, analyzeArticleWithAI, generateJournalRecommendations } from "./articleAnalysis";
+import { extractTextFromArticle, analyzeArticleWithAI, generateJournalRecommendations } from "./articleAnalysis";
 import { TRPCError } from "@trpc/server";
 
 // Password hashing utilities
@@ -376,8 +376,8 @@ export const appRouter = router({
           // Update status: extracting
           await updateArticleStatus(input.articleId, 'extracting');
           
-          // Extract text from PDF
-          const text = await extractTextFromPDF(article.fileUrl);
+          // Extract text from article (PDF or DOCX)
+          const text = await extractTextFromArticle(article.fileUrl, article.mimeType);
 
           // Update status: analyzing
           await updateArticleStatus(input.articleId, 'analyzing');
@@ -485,6 +485,70 @@ export const appRouter = router({
           article,
           recommendations,
         };
+      }),
+  }),
+  
+  favorites: router({
+    /**
+     * Add journal to favorites
+     */
+    add: protectedProcedure
+      .input(z.object({
+        recommendationId: z.number(),
+        notes: z.string().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const success = await addFavoriteJournal(ctx.user.id, input.recommendationId, input.notes);
+        
+        if (!success) {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Falha ao adicionar favorito.",
+          });
+        }
+        
+        return { message: "⭐ Revista adicionada aos favoritos!" };
+      }),
+    
+    /**
+     * Remove journal from favorites
+     */
+    remove: protectedProcedure
+      .input(z.object({
+        recommendationId: z.number(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const success = await removeFavoriteJournal(ctx.user.id, input.recommendationId);
+        
+        if (!success) {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Falha ao remover favorito.",
+          });
+        }
+        
+        return { message: "Favorito removido." };
+      }),
+    
+    /**
+     * Get user's favorite journals
+     */
+    list: protectedProcedure
+      .query(async ({ ctx }) => {
+        const favorites = await getFavoriteJournals(ctx.user.id);
+        return favorites;
+      }),
+    
+    /**
+     * Check if journal is favorited
+     */
+    check: protectedProcedure
+      .input(z.object({
+        recommendationId: z.number(),
+      }))
+      .query(async ({ ctx, input }) => {
+        const isFavorite = await isFavoriteJournal(ctx.user.id, input.recommendationId);
+        return { isFavorite };
       }),
   }),
 });

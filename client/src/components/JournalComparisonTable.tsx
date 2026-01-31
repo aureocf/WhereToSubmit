@@ -1,0 +1,260 @@
+import { useState, useMemo } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { ExternalLink, Star, StarOff, Search } from "lucide-react";
+import { trpc } from "@/lib/trpc";
+import { toast } from "sonner";
+
+interface JournalRecommendation {
+  id: number;
+  journalName: string;
+  issn: string | null;
+  publisher: string | null;
+  impactFactor: string | null;
+  scope: string | null;
+  submissionUrl: string | null;
+  matchScore: number | null;
+  reasoning: string | null;
+}
+
+interface JournalComparisonTableProps {
+  recommendations: JournalRecommendation[];
+}
+
+export function JournalComparisonTable({ recommendations }: JournalComparisonTableProps) {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [impactFactorFilter, setImpactFactorFilter] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<"matchScore" | "impactFactor" | "name">("matchScore");
+  
+  const utils = trpc.useUtils();
+  
+  const addFavoriteMutation = trpc.favorites.add.useMutation({
+    onSuccess: (data) => {
+      toast.success(data.message);
+      utils.favorites.list.invalidate();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Erro ao adicionar favorito");
+    },
+  });
+  
+  const removeFavoriteMutation = trpc.favorites.remove.useMutation({
+    onSuccess: (data) => {
+      toast.success(data.message);
+      utils.favorites.list.invalidate();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Erro ao remover favorito");
+    },
+  });
+
+  // Filter and sort recommendations
+  const filteredRecommendations = useMemo(() => {
+    let filtered = recommendations;
+
+    // Search filter
+    if (searchTerm) {
+      filtered = filtered.filter(
+        (rec) =>
+          rec.journalName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          rec.publisher?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          rec.scope?.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    // Impact factor filter
+    if (impactFactorFilter !== "all") {
+      filtered = filtered.filter((rec) => {
+        if (!rec.impactFactor) return impactFactorFilter === "none";
+        const impact = parseFloat(rec.impactFactor);
+        if (isNaN(impact)) return impactFactorFilter === "none";
+        
+        switch (impactFactorFilter) {
+          case "high": return impact >= 5;
+          case "medium": return impact >= 2 && impact < 5;
+          case "low": return impact < 2;
+          case "none": return false;
+          default: return true;
+        }
+      });
+    }
+
+    // Sort
+    filtered.sort((a, b) => {
+      switch (sortBy) {
+        case "matchScore":
+          return (b.matchScore || 0) - (a.matchScore || 0);
+        case "impactFactor": {
+          const aImpact = a.impactFactor ? parseFloat(a.impactFactor) : 0;
+          const bImpact = b.impactFactor ? parseFloat(b.impactFactor) : 0;
+          return bImpact - aImpact;
+        }
+        case "name":
+          return a.journalName.localeCompare(b.journalName);
+        default:
+          return 0;
+      }
+    });
+
+    return filtered;
+  }, [recommendations, searchTerm, impactFactorFilter, sortBy]);
+
+  const handleToggleFavorite = (recommendationId: number, isFavorite: boolean) => {
+    if (isFavorite) {
+      removeFavoriteMutation.mutate({ recommendationId });
+    } else {
+      addFavoriteMutation.mutate({ recommendationId });
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Filters */}
+      <div className="flex flex-col md:flex-row gap-4">
+        <div className="flex-1 relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Input
+            placeholder="Buscar por nome, editora ou escopo..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+        
+        <Select value={impactFactorFilter} onValueChange={setImpactFactorFilter}>
+          <SelectTrigger className="w-full md:w-[200px]">
+            <SelectValue placeholder="Impact Factor" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todos</SelectItem>
+            <SelectItem value="high">Alto (≥5)</SelectItem>
+            <SelectItem value="medium">Médio (2-5)</SelectItem>
+            <SelectItem value="low">Baixo (&lt;2)</SelectItem>
+            <SelectItem value="none">Sem IF</SelectItem>
+          </SelectContent>
+        </Select>
+        
+        <Select value={sortBy} onValueChange={(value: any) => setSortBy(value)}>
+          <SelectTrigger className="w-full md:w-[200px]">
+            <SelectValue placeholder="Ordenar por" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="matchScore">Match Score</SelectItem>
+            <SelectItem value="impactFactor">Impact Factor</SelectItem>
+            <SelectItem value="name">Nome</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Results count */}
+      <div className="text-sm text-gray-600">
+        Mostrando {filteredRecommendations.length} de {recommendations.length} revistas
+      </div>
+
+      {/* Table */}
+      <div className="border rounded-lg overflow-hidden">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-[40px]"></TableHead>
+              <TableHead>Revista</TableHead>
+              <TableHead>Editora</TableHead>
+              <TableHead className="text-center">Impact Factor</TableHead>
+              <TableHead className="text-center">Match Score</TableHead>
+              <TableHead className="text-right">Ações</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filteredRecommendations.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} className="text-center text-gray-500 py-8">
+                  Nenhuma revista encontrada com os filtros aplicados.
+                </TableCell>
+              </TableRow>
+            ) : (
+              filteredRecommendations.map((rec) => (
+                <TableRow key={rec.id}>
+                  <TableCell>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-8 w-8 p-0"
+                      onClick={() => handleToggleFavorite(rec.id, false)}
+                    >
+                      <Star className="h-4 w-4 text-gray-400 hover:text-yellow-500" />
+                    </Button>
+                  </TableCell>
+                  <TableCell>
+                    <div>
+                      <div className="font-medium">{rec.journalName}</div>
+                      {rec.issn && (
+                        <div className="text-xs text-gray-500">ISSN: {rec.issn}</div>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <span className="text-sm text-gray-600">
+                      {rec.publisher || "—"}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {rec.impactFactor ? (
+                      <Badge variant="secondary">{rec.impactFactor}</Badge>
+                    ) : (
+                      <span className="text-gray-400">—</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {rec.matchScore !== null ? (
+                      <Badge
+                        variant={
+                          rec.matchScore >= 80
+                            ? "default"
+                            : rec.matchScore >= 60
+                            ? "secondary"
+                            : "outline"
+                        }
+                        className={
+                          rec.matchScore >= 80
+                            ? "bg-green-600"
+                            : rec.matchScore >= 60
+                            ? "bg-blue-600"
+                            : ""
+                        }
+                      >
+                        {rec.matchScore}%
+                      </Badge>
+                    ) : (
+                      <span className="text-gray-400">—</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {rec.submissionUrl && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        asChild
+                      >
+                        <a
+                          href={rec.submissionUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <ExternalLink className="h-4 w-4 mr-2" />
+                          Submeter
+                        </a>
+                      </Button>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
+}

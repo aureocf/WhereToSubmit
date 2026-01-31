@@ -14,6 +14,7 @@ import { useState, useEffect } from "react";
 import { generatePDFReport } from "@/lib/pdfGenerator";
 import { AnalysisProgress, AnalysisStep } from "@/components/AnalysisProgress";
 import { PDFPreview } from "@/components/PDFPreview";
+import { JournalComparisonTable } from "@/components/JournalComparisonTable";
 
 export default function Dashboard() {
   const { user, loading: authLoading, logout } = useAuth();
@@ -331,66 +332,7 @@ export default function Dashboard() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-4">
-                    {recommendationsData.recommendations.map((rec, index) => (
-                      <div
-                        key={rec.id}
-                        className="p-4 border rounded-lg hover:border-blue-300 transition-colors"
-                      >
-                        <div className="flex items-start justify-between mb-2">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-1">
-                              <h4 className="font-semibold text-gray-900">{rec.journalName}</h4>
-                              <Badge variant="outline" className="text-xs">
-                                {rec.matchScore}% compatível
-                              </Badge>
-                            </div>
-                            {rec.publisher && (
-                              <p className="text-sm text-gray-600">{rec.publisher}</p>
-                            )}
-                          </div>
-                        </div>
-
-                        {rec.issn && (
-                          <p className="text-xs text-gray-500 mb-2">ISSN: {rec.issn}</p>
-                        )}
-
-                        {rec.impactFactor && (
-                          <p className="text-xs text-gray-500 mb-2">
-                            Fator de Impacto: {rec.impactFactor}
-                          </p>
-                        )}
-
-                        {rec.scope && (
-                          <p className="text-sm text-gray-700 mb-3">{rec.scope}</p>
-                        )}
-
-                        <div className="bg-blue-50 p-3 rounded-md mb-3">
-                          <p className="text-sm text-gray-700">
-                            <span className="font-semibold">Por que recomendamos:</span> {rec.reasoning}
-                          </p>
-                        </div>
-
-                        {rec.submissionUrl && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            asChild
-                            className="w-full"
-                          >
-                            <a
-                              href={rec.submissionUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              Acessar Página de Submissão
-                              <ExternalLink className="h-4 w-4 ml-2" />
-                            </a>
-                          </Button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
+                  <JournalComparisonTable recommendations={recommendationsData.recommendations} />
                 </CardContent>
               </Card>
             )}
