@@ -309,3 +309,9 @@
 - [x] Adicionar meta keywords com termos relevantes (Qualis, fator impacto, IA)
 - [x] Adicionar Open Graph tags (og:title, og:description, og:image, og:url)
 - [x] Adicionar Twitter Card tags (summary_large_image)
+
+## Bug - Erro ao Analisar PDF de 1,55MB
+- [x] Verificar logs detalhados do erro
+- [x] Identificar causa raiz (duplo truncamento: 8k na função analyzeArticleWithAI)
+- [x] Aumentar limite de 8.000 para 30.000 caracteres na análise
+- [x] Remover botão "Visualizar PDF" que não funciona

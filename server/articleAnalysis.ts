@@ -153,8 +153,9 @@ interface ArticleAnalysis {
  */
 export async function analyzeArticleWithAI(text: string): Promise<ArticleAnalysis> {
   try {
-    // Limit text to first 8000 characters to avoid token limits
-    const truncatedText = text.substring(0, 8000);
+    // Limit text to first 30000 characters to avoid token limits
+    // This is enough to capture title, abstract, methodology, and keywords
+    const truncatedText = text.substring(0, 30000);
     
     const response = await invokeLLM({
       messages: [

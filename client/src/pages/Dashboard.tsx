@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { useState, useEffect } from "react";
 import { generatePDFReport } from "@/lib/pdfGenerator";
 import { AnalysisProgress, AnalysisStep } from "@/components/AnalysisProgress";
-import { PDFPreview } from "@/components/PDFPreview";
+
 import { JournalComparisonTable } from "@/components/JournalComparisonTable";
 import { UserStatistics } from "@/components/UserStatistics";
 
@@ -288,13 +288,7 @@ export default function Dashboard() {
                       </Badge>
                     )}
                     
-                    {/* PDF Preview Button */}
-                    {latestArticle.mimeType === 'application/pdf' && (
-                      <PDFPreview 
-                        articleId={latestArticle.id} 
-                        fileName={latestArticle.fileName}
-                      />
-                    )}
+
                     
                     {/* Delete Article Button */}
                     <Button
