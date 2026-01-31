@@ -212,3 +212,12 @@
 - [x] Criar componente de vinculação ORCID no Dashboard
 - [x] Testar fluxo completo de vinculação ORCID
 - [x] Testar importação de dados do perfil ORCID
+
+## Bug Crítico Reportado
+- [x] Corrigir erro persistente na análise de artigos - continua falhando
+
+## Nova Funcionalidade - Deletar Artigo
+- [x] Criar procedimento tRPC para deletar artigo
+- [x] Adicionar botão "Deletar Artigo" no Dashboard
+- [x] Implementar confirmação antes de deletar
+- [x] Atualizar interface após deletar para mostrar upload novamente

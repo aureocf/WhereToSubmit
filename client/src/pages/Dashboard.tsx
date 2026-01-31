@@ -7,7 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import { trpc } from "@/lib/trpc";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { FileText, LogOut, Loader2, Sparkles, ExternalLink, Award, Download } from "lucide-react";
+import { FileText, LogOut, Loader2, Sparkles, ExternalLink, Award, Download, Trash2 } from "lucide-react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 import { useState, useEffect } from "react";
@@ -85,6 +85,24 @@ export default function Dashboard() {
       setAnalysisStep('upload');
     },
   });
+
+  const deleteMutation = trpc.articles.delete.useMutation({
+    onSuccess: () => {
+      toast.success("✅ Artigo deletado com sucesso!");
+      refetchArticle();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Falha ao deletar artigo");
+    },
+  });
+
+  const handleDeleteArticle = () => {
+    if (!latestArticle?.id) return;
+    
+    if (confirm("Tem certeza que deseja deletar este artigo? Esta ação não pode ser desfeita.")) {
+      deleteMutation.mutate({ articleId: latestArticle.id });
+    }
+  };
 
   const handleLogout = () => {
     logout();
@@ -244,6 +262,21 @@ export default function Dashboard() {
                         fileName={latestArticle.fileName}
                       />
                     )}
+                    
+                    {/* Delete Article Button */}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleDeleteArticle}
+                      disabled={deleteMutation.isPending}
+                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                    >
+                      {deleteMutation.isPending ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-4 w-4" />
+                      )}
+                    </Button>
                   </div>
                 </div>
               </CardHeader>

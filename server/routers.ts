@@ -3,7 +3,7 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
-import { createUser, getUserByEmail, getLatestArticle, getAllArticles, createArticle, setPasswordResetToken, getUserByResetToken, resetUserPassword, updateArticleAnalysis, updateArticleStatus, saveJournalRecommendations, getJournalRecommendations, getArticleById, addFavoriteJournal, removeFavoriteJournal, getFavoriteJournals, isFavoriteJournal, getUserStatistics, linkORCIDAccount, unlinkORCIDAccount, getUserORCIDTokens } from "./db";
+import { createUser, getUserByEmail, getLatestArticle, getAllArticles, createArticle, deleteArticle, setPasswordResetToken, getUserByResetToken, resetUserPassword, updateArticleAnalysis, updateArticleStatus, saveJournalRecommendations, getJournalRecommendations, getArticleById, addFavoriteJournal, removeFavoriteJournal, getFavoriteJournals, isFavoriteJournal, getUserStatistics, linkORCIDAccount, unlinkORCIDAccount, getUserORCIDTokens } from "./db";
 import { sendToGoogleSheets, formatGender, formatAcademicLevel } from "./googleSheets";
 import { storagePut } from "./storage";
 import { nanoid } from "nanoid";
@@ -485,6 +485,20 @@ export const appRouter = router({
         return {
           article,
           recommendations,
+        };
+      }),
+    delete: protectedProcedure
+      .input(
+        z.object({
+          articleId: z.number(),
+        })
+      )
+      .mutation(async ({ input, ctx }) => {
+        await deleteArticle(input.articleId, ctx.user.id);
+        
+        return {
+          success: true,
+          message: "✅ Artigo deletado com sucesso.",
         };
       }),
   }),

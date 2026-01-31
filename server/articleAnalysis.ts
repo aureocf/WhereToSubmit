@@ -15,26 +15,37 @@ const execAsync = promisify(exec);
 export async function extractTextFromPDF(pdfUrl: string): Promise<string> {
   let tempPdfPath: string | null = null;
   let tempTxtPath: string | null = null;
+  let isLocalFile = false;
   
   try {
-    // Download PDF to temp file
-    const response = await fetch(pdfUrl);
-    if (!response.ok) {
-      throw new Error(`Failed to download PDF: ${response.statusText}`);
+    // Check if it's a local file path or URL
+    if (pdfUrl.startsWith('file://') || pdfUrl.startsWith('/')) {
+      // Local file
+      isLocalFile = true;
+      tempPdfPath = pdfUrl.replace('file://', '');
+    } else {
+      // Download PDF from URL
+      const response = await fetch(pdfUrl);
+      if (!response.ok) {
+        throw new Error(`Failed to download PDF: ${response.statusText}`);
+      }
+      
+      const pdfBuffer = Buffer.from(await response.arrayBuffer());
+      
+      // Create temp file paths
+      const tempId = nanoid();
+      tempPdfPath = join(tmpdir(), `article-${tempId}.pdf`);
+      
+      // Save PDF to temp file
+      await writeFile(tempPdfPath, pdfBuffer);
     }
     
-    const pdfBuffer = Buffer.from(await response.arrayBuffer());
-    
-    // Create temp file paths
+    // Create temp txt path
     const tempId = nanoid();
-    tempPdfPath = join(tmpdir(), `article-${tempId}.pdf`);
     tempTxtPath = join(tmpdir(), `article-${tempId}.txt`);
     
-    // Save PDF to temp file
-    await writeFile(tempPdfPath, pdfBuffer);
-    
-    // Extract text using pdftotext
-    await execAsync(`pdftotext "${tempPdfPath}" "${tempTxtPath}"`);
+    // Extract text using pdftotext (suppress stderr warnings about bad blocks)
+    await execAsync(`pdftotext "${tempPdfPath}" "${tempTxtPath}" 2>/dev/null || true`);
     
     // Read extracted text
     const textBuffer = await require('fs/promises').readFile(tempTxtPath);
@@ -51,9 +62,9 @@ export async function extractTextFromPDF(pdfUrl: string): Promise<string> {
     console.error('[PDF] Failed to extract text:', error);
     throw new Error('Falha ao extrair texto do PDF');
   } finally {
-    // Clean up temp files
+    // Clean up temp files (but not local files)
     try {
-      if (tempPdfPath) await unlink(tempPdfPath);
+      if (tempPdfPath && !isLocalFile) await unlink(tempPdfPath);
       if (tempTxtPath) await unlink(tempTxtPath);
     } catch (cleanupError) {
       console.warn('[PDF] Failed to clean up temp files:', cleanupError);

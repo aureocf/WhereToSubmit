@@ -684,3 +684,25 @@ export async function getUserORCIDTokens(userId: number) {
     return null;
   }
 }
+
+export async function deleteArticle(articleId: number, userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+
+  // First verify the article belongs to the user
+  const article = await db.select().from(articles).where(eq(articles.id, articleId)).limit(1);
+  if (!article || article.length === 0) {
+    throw new Error('Article not found');
+  }
+  if (article[0].userId !== userId) {
+    throw new Error('Unauthorized: Article does not belong to user');
+  }
+
+  // Delete journal recommendations first (foreign key constraint)
+  await db.delete(journalRecommendations).where(eq(journalRecommendations.articleId, articleId));
+
+  // Delete the article
+  await db.delete(articles).where(eq(articles.id, articleId));
+
+  console.log(`[DB] Deleted article ${articleId} and its recommendations`);
+}
