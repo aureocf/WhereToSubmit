@@ -182,7 +182,7 @@ export default function Home() {
               Política de Privacidade
             </a>
           </p>
-          <p className="mt-2">© 2026 WhereToSubmit. Todos os direitos reservados.</p>
+          <p className="mt-2">© 2026 WhereToSubmit - Aureo do Carmo Filho - Todos os direitos reservados.</p>
         </div>
       </footer>
 
