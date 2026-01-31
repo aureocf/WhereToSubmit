@@ -85,9 +85,9 @@ export default function Home() {
                   <Upload className="h-8 w-8 text-green-600" />
                 </div>
               </div>
-              <h3 className="text-lg font-semibold mb-2">Upload Seguro</h3>
+              <h3 className="text-lg font-semibold mb-2">Entrada de Texto</h3>
               <p className="text-gray-600 text-sm">
-                Envie seus artigos em PDF ou DOCX com total segurança e privacidade de dados.
+                Cole o texto do seu artigo (título, abstract, palavras-chave) de forma rápida e segura.
               </p>
             </div>
 

@@ -359,3 +359,9 @@
 - [x] Adicionar verificações robustas antes de chamar storageGet (typeof === 'string')
 - [x] Adicionar logs detalhados para debug
 - [ ] Testar análise de PDF e DOCX após correção
+
+## Simplificação - Remover Upload de Arquivos
+- [x] Remover tabs do componente ArticleUpload
+- [x] Manter apenas textarea para entrada de texto
+- [x] Simplificar interface com Card limpo e intuitivo
+- [x] Atualizar textos da interface (Home) para refletir mudança
