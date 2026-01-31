@@ -319,3 +319,9 @@
 ## Bug - Layout Mobile
 - [x] Adicionar espaçamento entre título e botões login/cadastro no mobile (gap-4)
 - [x] Centralizar botões login/cadastro na versão mobile (flex-col no mobile, flex-row no desktop)
+
+## Bug - Erro na Extração de Texto PDF 534KB
+- [x] Adicionar logs detalhados em cada etapa da extração
+- [x] Melhorar tratamento de erros com mensagens específicas
+- [x] Verificar existência do arquivo de saída antes de ler
+- [ ] Testar com PDF de 534KB e verificar logs

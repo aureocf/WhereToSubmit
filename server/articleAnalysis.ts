@@ -52,15 +52,37 @@ export async function extractTextFromPDF(pdfUrl: string): Promise<string> {
     const tempId = nanoid();
     tempTxtPath = join(tmpdir(), `article-${tempId}.txt`);
     
-    // Extract text using pdftotext (suppress stderr warnings about bad blocks)
-    await execAsync(`pdftotext "${tempPdfPath}" "${tempTxtPath}" 2>/dev/null || true`);
+    // Extract text using pdftotext
+    console.log('[PDF] Running pdftotext command...');
+    try {
+      const { stdout, stderr } = await execAsync(`pdftotext "${tempPdfPath}" "${tempTxtPath}"`);
+      if (stderr) {
+        console.warn('[PDF] pdftotext warnings:', stderr);
+      }
+      console.log('[PDF] pdftotext completed successfully');
+    } catch (cmdError: any) {
+      console.error('[PDF] pdftotext command failed:', cmdError.message);
+      // Continue anyway - file might have been created
+    }
+    
+    // Check if output file exists
+    const fs = await import('fs/promises');
+    try {
+      await fs.access(tempTxtPath);
+      console.log('[PDF] Output file exists, reading...');
+    } catch {
+      console.error('[PDF] Output file was not created by pdftotext');
+      throw new Error('pdftotext não conseguiu criar arquivo de saída');
+    }
     
     // Read extracted text
-    const textBuffer = await require('fs/promises').readFile(tempTxtPath);
+    const textBuffer = await fs.readFile(tempTxtPath);
     const text = textBuffer.toString('utf-8').trim();
     
+    console.log(`[PDF] Read ${text.length} characters from output file`);
+    
     if (!text || text.length === 0) {
-      throw new Error('PDF não contém texto extraível');
+      throw new Error('PDF não contém texto extraível (arquivo vazio ou apenas imagens)');
     }
     
     console.log(`[PDF] Successfully extracted ${text.length} characters from PDF`);
