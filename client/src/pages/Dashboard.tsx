@@ -22,6 +22,7 @@ export default function Dashboard() {
   const [, setLocation] = useLocation();
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisStep, setAnalysisStep] = useState<AnalysisStep>('upload');
+  const [showUploadForm, setShowUploadForm] = useState(false);
 
   const { data: latestArticle, isLoading: articleLoading, refetch: refetchArticle } = trpc.articles.getLatest.useQuery(
     undefined,
@@ -224,7 +225,7 @@ export default function Dashboard() {
         </div>
 
         {/* Upload Section */}
-        {!latestArticle && (
+        {(!latestArticle || showUploadForm) && (
           <Card className="mb-8">
             <CardHeader>
               <CardTitle>Envie seu Artigo</CardTitle>
@@ -233,21 +234,23 @@ export default function Dashboard() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <ArticleUpload onSuccess={() => refetchArticle()} />
+              <ArticleUpload onSuccess={() => {
+                setShowUploadForm(false);
+                refetchArticle();
+              }} />
             </CardContent>
           </Card>
         )}
 
         {/* Article Status */}
-        {latestArticle && (
+        {latestArticle && !showUploadForm && (
           <div className="space-y-6">
             {/* New Article Button */}
             <div className="flex justify-end mb-4">
               <Button 
                 onClick={() => {
-                  // Delete current article and show upload form
                   if (confirm('Deseja enviar um novo artigo? O artigo atual será mantido no histórico.')) {
-                    refetchArticle();
+                    setShowUploadForm(true);
                   }
                 }}
                 className="bg-blue-600 hover:bg-blue-700"

@@ -277,3 +277,7 @@
 - [x] Adicionar ordenação por Qualis na tabela de recomendações
 - [x] Adicionar ordenação por Taxa de Rejeição na tabela
 - [x] Adicionar ordenação por Tempo de Publicação na tabela
+
+## Bug - Botão Analisar Novo Artigo
+- [x] Corrigir botão "Analisar Novo Artigo" que não abre formulário de upload após confirmação
+- [x] Implementar estado para controlar exibição do artigo atual vs formulário de upload
