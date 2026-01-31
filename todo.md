@@ -124,3 +124,14 @@
 - [x] Adicionar validação de comprimento mínimo (10 dígitos)
 - [x] Criar tooltip/dica visual com exemplo do país do usuário
 - [x] Implementar detecção automática de país pelo navegador
+
+## Melhorias de UX - Formul\u00e1rio de Cadastro
+- [ ] Implementar## Melhorias de UX - Formulário de Cadastro
+- [x] Implementar validação de email em tempo real (verifica se já existe)
+- [x] Criar procedimento tRPC para verificar disponibilidade de email
+- [x] Adicionar debounce na validação de email
+- [x] Criar indicador visual de força da senha com barra de progresso
+- [x] Implementar cálculo de força da senha (fraca/média/forte)
+- [x] Adicionar dicas específicas do que falta na senha
+- [x] Implementar botão mostrar/ocultar senha com ícone de olho
+- [x] Adicionar botão em ambos os campos de senha (senha e confirmação)\u00e7\u00e3o)

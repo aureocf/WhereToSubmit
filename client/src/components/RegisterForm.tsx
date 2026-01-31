@@ -49,6 +49,11 @@ interface RegisterFormProps {
 
 export function RegisterForm({ onSuccess }: RegisterFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [emailCheckMessage, setEmailCheckMessage] = useState<string | null>(null);
+  const [isEmailAvailable, setIsEmailAvailable] = useState<boolean | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [passwordStrength, setPasswordStrength] = useState<{ score: number; message: string; suggestions: string[] }>({ score: 0, message: "", suggestions: [] });
   
   const registerMutation = trpc.auth.register.useMutation({
     onSuccess: (data) => {
@@ -84,6 +89,77 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
   const academicLevelValue = watch("academicLevel");
   const termsAccepted = watch("termsAccepted");
   const phoneValue = watch("phone");
+  const emailValue = watch("email");
+  const passwordValue = watch("password");
+
+  // Email availability check
+  const emailCheckQuery = trpc.auth.checkEmailAvailability.useQuery(
+    { email: emailValue || "" },
+    { 
+      enabled: false, // Manual trigger only
+      retry: false,
+    }
+  );
+
+  // Debounced email check
+  useEffect(() => {
+    if (!emailValue || !emailValue.includes("@")) {
+      setEmailCheckMessage(null);
+      setIsEmailAvailable(null);
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      emailCheckQuery.refetch().then((result) => {
+        if (result.data) {
+          setEmailCheckMessage(result.data.message);
+          setIsEmailAvailable(result.data.available);
+        }
+      });
+    }, 800); // 800ms debounce
+
+    return () => clearTimeout(timer);
+  }, [emailValue]);
+
+  // Password strength calculation
+  useEffect(() => {
+    if (!passwordValue) {
+      setPasswordStrength({ score: 0, message: "", suggestions: [] });
+      return;
+    }
+
+    let score = 0;
+    const suggestions: string[] = [];
+
+    // Length check
+    if (passwordValue.length >= 8) score++;
+    else suggestions.push("Use pelo menos 8 caracteres");
+
+    if (passwordValue.length >= 12) score++;
+
+    // Has letters
+    if (/[a-zA-Z]/.test(passwordValue)) score++;
+    else suggestions.push("Adicione letras");
+
+    // Has numbers
+    if (/[0-9]/.test(passwordValue)) score++;
+    else suggestions.push("Adicione números");
+
+    // Has uppercase and lowercase
+    if (/[a-z]/.test(passwordValue) && /[A-Z]/.test(passwordValue)) score++;
+    else if (score >= 2) suggestions.push("Use letras maiúsculas e minúsculas");
+
+    // Has special characters
+    if (/[^a-zA-Z0-9]/.test(passwordValue)) score++;
+    else if (score >= 3) suggestions.push("Adicione caracteres especiais (!@#$%)");
+
+    let message = "";
+    if (score <= 2) message = "Fraca";
+    else if (score <= 4) message = "Média";
+    else message = "Forte";
+
+    setPasswordStrength({ score, message, suggestions });
+  }, [passwordValue]);
 
   // Detect user's country for phone example
   const [countryExample, setCountryExample] = useState("+5511999999999");
@@ -169,6 +245,11 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
         {errors.email && (
           <p className="text-sm text-red-500">{errors.email.message}</p>
         )}
+        {!errors.email && emailCheckMessage && (
+          <p className={`text-sm ${isEmailAvailable ? "text-green-600" : "text-red-500"}`}>
+            {emailCheckMessage}
+          </p>
+        )}
       </div>
 
       <div className="space-y-2">
@@ -250,25 +331,84 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
 
       <div className="space-y-2">
         <Label htmlFor="password">Senha *</Label>
-        <Input
-          id="password"
-          type="password"
-          {...register("password")}
-          placeholder="Mínimo 8 caracteres com letras e números"
-        />
+        <div className="relative">
+          <Input
+            id="password"
+            type={showPassword ? "text" : "password"}
+            {...register("password")}
+            placeholder="Mínimo 8 caracteres com letras e números"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+          >
+            {showPassword ? (
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            ) : (
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            )}
+          </button>
+        </div>
         {errors.password && (
           <p className="text-sm text-red-500">{errors.password.message}</p>
+        )}
+        {passwordValue && passwordValue.length > 0 && (
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                <div
+                  className={`h-full transition-all duration-300 ${
+                    passwordStrength.score <= 2
+                      ? "bg-red-500 w-1/3"
+                      : passwordStrength.score <= 4
+                      ? "bg-yellow-500 w-2/3"
+                      : "bg-green-500 w-full"
+                  }`}
+                />
+              </div>
+              <span
+                className={`text-sm font-medium ${
+                  passwordStrength.score <= 2
+                    ? "text-red-500"
+                    : passwordStrength.score <= 4
+                    ? "text-yellow-600"
+                    : "text-green-600"
+                }`}
+              >
+                {passwordStrength.message}
+              </span>
+            </div>
+            {passwordStrength.suggestions.length > 0 && (
+              <p className="text-xs text-gray-600">
+                {passwordStrength.suggestions.join(", ")}
+              </p>
+            )}
+          </div>
         )}
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="confirmPassword">Confirmar senha *</Label>
-        <Input
-          id="confirmPassword"
-          type="password"
-          {...register("confirmPassword")}
-          placeholder="Digite a senha novamente"
-        />
+        <div className="relative">
+          <Input
+            id="confirmPassword"
+            type={showConfirmPassword ? "text" : "password"}
+            {...register("confirmPassword")}
+            placeholder="Digite a senha novamente"
+          />
+          <button
+            type="button"
+            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+          >
+            {showConfirmPassword ? (
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            ) : (
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            )}
+          </button>
+        </div>
         {errors.confirmPassword && (
           <p className="text-sm text-red-500">{errors.confirmPassword.message}</p>
         )}

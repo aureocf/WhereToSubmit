@@ -263,6 +263,15 @@ export const appRouter = router({
           message: "✅ Senha redefinida com sucesso! Você já pode fazer login.",
         };
       }),
+    checkEmailAvailability: publicProcedure
+      .input(z.object({ email: z.string().email() }))
+      .query(async ({ input }) => {
+        const existingUser = await getUserByEmail(input.email);
+        return {
+          available: !existingUser,
+          message: existingUser ? "Este email já está em uso" : "Email disponível",
+        };
+      }),
   }),
 
 
