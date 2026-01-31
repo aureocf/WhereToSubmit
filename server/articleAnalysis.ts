@@ -277,7 +277,7 @@ Retorne um JSON com a seguinte estrutura (array de 25 a 50 recomendações):
     "reasoning": "justificativa da recomendação",
     "publicationTime": "tempo médio entre envio e publicação (ex: '3-6 meses', '6-12 meses')",
     "qualis": "classificação Qualis brasileira (ex: 'A1', 'A2', 'B1', 'B2', use 'N/A' se não aplicável)",
-    "rejectionRate": taxa de rejeição em porcentagem de 0 a 100 (use 50 se desconhecido),
+    "rejectionRate": taxa de rejeição em porcentagem de 0 a 100 (seja realista: revistas top tier 85-95%, alto impacto 70-85%, médio impacto 50-70%, baixo impacto 30-50%),
     "publicationFeeUSD": taxa de publicação em dólares (número, use 0 para revistas gratuitas)
   }
 ]
@@ -289,7 +289,8 @@ IMPORTANTE:
 - Para revistas brasileiras, sempre inclua a classificação Qualis.
 - Retorne entre 25 e 50 recomendações ordenadas por relevância (matchScore).
 - Inclua uma variedade de revistas: alto impacto, médio impacto e acesso aberto.
-- Para revistas brasileiras, SEMPRE inclua a classificação Qualis correta.`
+- Para revistas brasileiras, SEMPRE inclua a classificação Qualis correta.
+- TAXAS DE REJEIÇÃO REALISTAS: Nature/Science (90-95%), revistas Q1 (75-85%), Q2 (60-75%), Q3 (45-60%), Q4 (30-50%). Seja conservador e realista.`
         }
       ],
       response_format: {

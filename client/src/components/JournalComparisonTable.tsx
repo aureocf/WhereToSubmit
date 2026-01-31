@@ -35,7 +35,7 @@ import { exportToCSV, exportToExcel } from "@/lib/exportRecommendations";
 export function JournalComparisonTable({ recommendations, articleTitle = "Artigo" }: JournalComparisonTableProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [impactFactorFilter, setImpactFactorFilter] = useState<string>("all");
-  const [sortBy, setSortBy] = useState<"matchScore" | "impactFactor" | "name">("matchScore");
+  const [sortBy, setSortBy] = useState<"matchScore" | "impactFactor" | "name" | "qualis" | "rejectionRate" | "publicationTime">("matchScore");
   
   const utils = trpc.useUtils();
   
@@ -102,6 +102,29 @@ export function JournalComparisonTable({ recommendations, articleTitle = "Artigo
         }
         case "name":
           return a.journalName.localeCompare(b.journalName);
+        case "qualis": {
+          // Order: A1 > A2 > A3 > A4 > B1 > B2 > B3 > B4 > C > N/A
+          const qualisOrder: Record<string, number> = {
+            'A1': 9, 'A2': 8, 'A3': 7, 'A4': 6,
+            'B1': 5, 'B2': 4, 'B3': 3, 'B4': 2,
+            'C': 1, 'N/A': 0
+          };
+          const aOrder = qualisOrder[a.qualis || 'N/A'] || 0;
+          const bOrder = qualisOrder[b.qualis || 'N/A'] || 0;
+          return bOrder - aOrder;
+        }
+        case "rejectionRate":
+          // Lower rejection rate first (easier to publish)
+          return (a.rejectionRate || 100) - (b.rejectionRate || 100);
+        case "publicationTime": {
+          // Extract months from strings like "3-6 meses"
+          const extractMonths = (time: string | null): number => {
+            if (!time) return 999;
+            const match = time.match(/(\d+)/);
+            return match ? parseInt(match[1]) : 999;
+          };
+          return extractMonths(a.publicationTime) - extractMonths(b.publicationTime);
+        }
         default:
           return 0;
       }
@@ -182,6 +205,9 @@ export function JournalComparisonTable({ recommendations, articleTitle = "Artigo
           <SelectContent>
             <SelectItem value="matchScore">Match Score</SelectItem>
             <SelectItem value="impactFactor">Impact Factor</SelectItem>
+            <SelectItem value="qualis">Qualis (melhor primeiro)</SelectItem>
+            <SelectItem value="rejectionRate">Taxa Rejeição (menor primeiro)</SelectItem>
+            <SelectItem value="publicationTime">Tempo Publicação (mais rápido)</SelectItem>
             <SelectItem value="name">Nome</SelectItem>
           </SelectContent>
         </Select>

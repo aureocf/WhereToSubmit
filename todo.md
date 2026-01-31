@@ -271,3 +271,9 @@
 - [x] Atualizar exportação PDF com novos campos (Qualis, tempo, taxa, preço)
 - [x] Atualizar exportação Excel com novos campos
 - [x] Atualizar exportação CSV com novos campos
+
+## Correções e Melhorias - Taxas de Rejeição e Ordenação
+- [x] Atualizar prompt da IA para gerar taxas de rejeição realistas (70-95% para alto impacto, 30-70% para médio/baixo)
+- [x] Adicionar ordenação por Qualis na tabela de recomendações
+- [x] Adicionar ordenação por Taxa de Rejeição na tabela
+- [x] Adicionar ordenação por Tempo de Publicação na tabela
