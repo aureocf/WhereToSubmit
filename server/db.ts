@@ -166,7 +166,7 @@ export async function getLatestArticle(userId: number) {
     .orderBy(desc(articles.uploadedAt))
     .limit(1);
 
-  return result.length > 0 ? result[0] : undefined;
+  return result.length > 0 ? result[0] : null;
 }
 
 /**

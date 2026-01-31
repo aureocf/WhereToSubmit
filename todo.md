@@ -221,3 +221,7 @@
 - [x] Adicionar botão "Deletar Artigo" no Dashboard
 - [x] Implementar confirmação antes de deletar
 - [x] Atualizar interface após deletar para mostrar upload novamente
+
+## Tarefas Urgentes
+- [x] Remover funcionalidade ORCID completamente do sistema
+- [x] Corrigir problema persistente de análise de PDF que não está funcionando

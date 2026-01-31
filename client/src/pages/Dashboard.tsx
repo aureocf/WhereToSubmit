@@ -16,7 +16,6 @@ import { AnalysisProgress, AnalysisStep } from "@/components/AnalysisProgress";
 import { PDFPreview } from "@/components/PDFPreview";
 import { JournalComparisonTable } from "@/components/JournalComparisonTable";
 import { UserStatistics } from "@/components/UserStatistics";
-import { ORCIDLink } from "@/components/ORCIDLink";
 
 export default function Dashboard() {
   const { user, loading: authLoading, logout } = useAuth();
@@ -202,11 +201,6 @@ export default function Dashboard() {
         {/* User Statistics */}
         <div className="mb-8">
           <UserStatistics />
-        </div>
-
-        {/* ORCID Integration */}
-        <div className="mb-8">
-          <ORCIDLink />
         </div>
 
         {/* Upload Section */}
