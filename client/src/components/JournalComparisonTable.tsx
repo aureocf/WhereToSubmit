@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, Star, StarOff, Search } from "lucide-react";
+import { ExternalLink, Star, StarOff, Search, FileSpreadsheet, FileText } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 
@@ -22,9 +22,12 @@ interface JournalRecommendation {
 
 interface JournalComparisonTableProps {
   recommendations: JournalRecommendation[];
+  articleTitle?: string;
 }
 
-export function JournalComparisonTable({ recommendations }: JournalComparisonTableProps) {
+import { exportToCSV, exportToExcel } from "@/lib/exportRecommendations";
+
+export function JournalComparisonTable({ recommendations, articleTitle = "Artigo" }: JournalComparisonTableProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [impactFactorFilter, setImpactFactorFilter] = useState<string>("all");
   const [sortBy, setSortBy] = useState<"matchScore" | "impactFactor" | "name">("matchScore");
@@ -110,8 +113,38 @@ export function JournalComparisonTable({ recommendations }: JournalComparisonTab
     }
   };
 
+  const handleExportCSV = () => {
+    exportToCSV(filteredRecommendations, articleTitle);
+    toast.success("✅ Exportado para CSV com sucesso!");
+  };
+
+  const handleExportExcel = () => {
+    exportToExcel(filteredRecommendations, articleTitle);
+    toast.success("✅ Exportado para Excel com sucesso!");
+  };
+
   return (
     <div className="space-y-4">
+      {/* Export buttons */}
+      <div className="flex justify-end gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleExportCSV}
+        >
+          <FileText className="h-4 w-4 mr-2" />
+          Exportar CSV
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleExportExcel}
+        >
+          <FileSpreadsheet className="h-4 w-4 mr-2" />
+          Exportar Excel
+        </Button>
+      </div>
+      
       {/* Filters */}
       <div className="flex flex-col md:flex-row gap-4">
         <div className="flex-1 relative">

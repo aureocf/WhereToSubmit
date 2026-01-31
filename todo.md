@@ -183,3 +183,17 @@
 - [x] Criar página ou seção de revistas favoritas
 - [x] Testar extração de DOCX com arquivo real
 - [x] Testar sistema de favoritos completo
+
+## Novas Funcionalidades - Notificações, Exportação e Histórico
+- [x] Criar template de email para análise concluída
+- [x] Integrar envio de email no procedimento de análise
+- [x] Incluir link direto e top 3 recomendações no email
+- [x] Implementar função de exportação para Excel
+- [x] Implementar função de exportação para CSV
+- [x] Criar interface de seleção de campos para exportação
+- [x] Criar página de histórico de análises
+- [x] Adicionar filtros por status e data no histórico
+- [x] Implementar busca por título no histórico
+- [x] Testar notificação por email completa
+- [x] Testar exportação Excel/CSV com dados reais
+- [x] Testar navegação e filtros do histórico

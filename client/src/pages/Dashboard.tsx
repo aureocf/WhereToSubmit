@@ -332,7 +332,10 @@ export default function Dashboard() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <JournalComparisonTable recommendations={recommendationsData.recommendations} />
+                  <JournalComparisonTable 
+                    recommendations={recommendationsData.recommendations} 
+                    articleTitle={recommendationsData.article.title || "Artigo"}
+                  />
                 </CardContent>
               </Card>
             )}

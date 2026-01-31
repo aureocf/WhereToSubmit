@@ -5,14 +5,19 @@ import { Badge } from "@/components/ui/badge";
 import { trpc } from "@/lib/trpc";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { FileText, LogOut, Loader2, ArrowLeft, Calendar, CheckCircle, Clock } from "lucide-react";
+import { FileText, LogOut, Loader2, ArrowLeft, Calendar, CheckCircle, Clock, Search } from "lucide-react";
 import { useLocation } from "wouter";
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function History() {
   const { user, loading: authLoading, logout } = useAuth();
   const [, setLocation] = useLocation();
   const [selectedArticleId, setSelectedArticleId] = useState<number | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<"date" | "title">("date");
 
   const { data: articles, isLoading: articlesLoading } = trpc.articles.getAll.useQuery(
     undefined,
@@ -52,6 +57,43 @@ export default function History() {
     doctorate: "Doutorado",
     postdoctorate: "Pós-Doutorado",
   };
+
+  // Filter and sort articles
+  const filteredArticles = useMemo(() => {
+    if (!articles) return [];
+
+    let filtered = articles;
+
+    // Search filter
+    if (searchTerm) {
+      filtered = filtered.filter((article) =>
+        (article.title || article.fileName)?.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    // Status filter
+    if (statusFilter !== "all") {
+      filtered = filtered.filter((article) => {
+        if (statusFilter === "analyzed") return article.analyzed;
+        if (statusFilter === "pending") return !article.analyzed;
+        return true;
+      });
+    }
+
+    // Sort
+    filtered.sort((a, b) => {
+      switch (sortBy) {
+        case "date":
+          return new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime();
+        case "title":
+          return (a.title || a.fileName || "").localeCompare(b.title || b.fileName || "");
+        default:
+          return 0;
+      }
+    });
+
+    return filtered;
+  }, [articles, searchTerm, statusFilter, sortBy]);
 
   const selectedArticle = articles?.find(a => a.id === selectedArticleId);
 
@@ -110,8 +152,60 @@ export default function History() {
         )}
 
         {!articlesLoading && articles && articles.length > 0 && !selectedArticleId && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {articles.map((article) => (
+          <>
+            {/* Filters */}
+            <Card className="mb-6">
+              <CardContent className="pt-6">
+                <div className="flex flex-col md:flex-row gap-4">
+                  <div className="flex-1 relative">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <Input
+                      placeholder="Buscar por título..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="pl-10"
+                    />
+                  </div>
+
+                  <Select value={statusFilter} onValueChange={setStatusFilter}>
+                    <SelectTrigger className="w-full md:w-[200px]">
+                      <SelectValue placeholder="Status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Todos</SelectItem>
+                      <SelectItem value="analyzed">Analisado</SelectItem>
+                      <SelectItem value="pending">Pendente</SelectItem>
+                    </SelectContent>
+                  </Select>
+
+                  <Select value={sortBy} onValueChange={(value: any) => setSortBy(value)}>
+                    <SelectTrigger className="w-full md:w-[200px]">
+                      <SelectValue placeholder="Ordenar por" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="date">Data (mais recente)</SelectItem>
+                      <SelectItem value="title">Título (A-Z)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="text-sm text-gray-600 mt-4">
+                  Mostrando {filteredArticles.length} de {articles.length} artigos
+                </div>
+              </CardContent>
+            </Card>
+
+            {filteredArticles.length === 0 ? (
+              <Card>
+                <CardContent className="py-12 text-center">
+                  <p className="text-gray-500">
+                    Nenhum artigo encontrado com os filtros aplicados.
+                  </p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {filteredArticles.map((article) => (
               <Card
                 key={article.id}
                 className="cursor-pointer hover:shadow-lg transition-shadow"
@@ -156,7 +250,9 @@ export default function History() {
                 )}
               </Card>
             ))}
-          </div>
+              </div>
+            )}
+          </>
         )}
 
         {/* Article Details View */}
