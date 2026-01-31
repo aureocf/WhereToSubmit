@@ -3,7 +3,7 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
-import { createUser, getUserByEmail, getLatestArticle, getAllArticles, createArticle, setPasswordResetToken, getUserByResetToken, resetUserPassword, updateArticleAnalysis, saveJournalRecommendations, getJournalRecommendations, getArticleById } from "./db";
+import { createUser, getUserByEmail, getLatestArticle, getAllArticles, createArticle, setPasswordResetToken, getUserByResetToken, resetUserPassword, updateArticleAnalysis, updateArticleStatus, saveJournalRecommendations, getJournalRecommendations, getArticleById } from "./db";
 import { sendToGoogleSheets, formatGender, formatAcademicLevel } from "./googleSheets";
 import { storagePut } from "./storage";
 import { nanoid } from "nanoid";
@@ -373,9 +373,15 @@ export const appRouter = router({
         }
 
         try {
+          // Update status: extracting
+          await updateArticleStatus(input.articleId, 'extracting');
+          
           // Extract text from PDF
           const text = await extractTextFromPDF(article.fileUrl);
 
+          // Update status: analyzing
+          await updateArticleStatus(input.articleId, 'analyzing');
+          
           // Analyze with AI
           const analysis = await analyzeArticleWithAI(text);
 
@@ -389,6 +395,9 @@ export const appRouter = router({
             academicLevel: analysis.academicLevel,
           });
 
+          // Update status: generating recommendations
+          await updateArticleStatus(input.articleId, 'generating_recommendations');
+          
           // Generate journal recommendations
           const recommendations = await generateJournalRecommendations(analysis);
 
@@ -419,6 +428,9 @@ export const appRouter = router({
             });
           }
 
+          // Update status: complete
+          await updateArticleStatus(input.articleId, 'complete');
+          
           return {
             success: true,
             message: "✅ Análise concluída! Veja as recomendações de revistas abaixo.",
@@ -427,6 +439,14 @@ export const appRouter = router({
           };
         } catch (error) {
           console.error('[Article Analysis] Error:', error);
+          
+          // Update status: error
+          await updateArticleStatus(
+            input.articleId, 
+            'error',
+            error instanceof Error ? error.message : 'Erro desconhecido'
+          );
+          
           throw new TRPCError({
             code: "INTERNAL_SERVER_ERROR",
             message: "Falha ao analisar artigo. Tente novamente.",

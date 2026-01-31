@@ -10,13 +10,15 @@ import { ptBR } from "date-fns/locale";
 import { FileText, LogOut, Loader2, Sparkles, ExternalLink, Award, Download } from "lucide-react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { generatePDFReport } from "@/lib/pdfGenerator";
+import { AnalysisProgress, AnalysisStep } from "@/components/AnalysisProgress";
 
 export default function Dashboard() {
   const { user, loading: authLoading, logout } = useAuth();
   const [, setLocation] = useLocation();
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [analysisStep, setAnalysisStep] = useState<AnalysisStep>('upload');
 
   const { data: latestArticle, isLoading: articleLoading, refetch: refetchArticle } = trpc.articles.getLatest.useQuery(
     undefined,
@@ -32,16 +34,51 @@ export default function Dashboard() {
     }
   );
 
+  // Poll article status while analyzing
+  useEffect(() => {
+    if (!isAnalyzing || !latestArticle?.id) return;
+
+    const interval = setInterval(async () => {
+      const result = await refetchArticle();
+      const article = result.data;
+      
+      if (article?.analysisStatus) {
+        // Map backend status to frontend steps
+        const statusMap: Record<string, AnalysisStep> = {
+          'pending': 'upload',
+          'extracting': 'extraction',
+          'analyzing': 'analysis',
+          'generating_recommendations': 'recommendations',
+          'complete': 'complete',
+          'error': 'upload',
+        };
+        
+        setAnalysisStep(statusMap[article.analysisStatus] || 'upload');
+        
+        if (article.analysisStatus === 'complete') {
+          setIsAnalyzing(false);
+          toast.success("✅ Análise concluída com sucesso!");
+          refetchRecs();
+          clearInterval(interval);
+        } else if (article.analysisStatus === 'error') {
+          setIsAnalyzing(false);
+          toast.error(article.analysisError || "Falha ao analisar artigo");
+          clearInterval(interval);
+        }
+      }
+    }, 2000); // Poll every 2 seconds
+
+    return () => clearInterval(interval);
+  }, [isAnalyzing, latestArticle?.id, refetchArticle, refetchRecs]);
+
   const analyzeMutation = trpc.articles.analyze.useMutation({
-    onSuccess: () => {
-      toast.success("✅ Análise concluída com sucesso!");
-      refetchArticle();
-      refetchRecs();
-      setIsAnalyzing(false);
+    onMutate: () => {
+      setAnalysisStep('extraction');
     },
     onError: (error) => {
       toast.error(error.message || "Falha ao analisar artigo");
       setIsAnalyzing(false);
+      setAnalysisStep('upload');
     },
   });
 
@@ -227,6 +264,14 @@ export default function Dashboard() {
 
               {!latestArticle.analyzed && (
                 <CardContent>
+                  {/* Progress Bar */}
+                  {isAnalyzing && (
+                    <AnalysisProgress 
+                      currentStep={analysisStep} 
+                      error={latestArticle.analysisStatus === 'error' ? (latestArticle.analysisError || undefined) : undefined}
+                    />
+                  )}
+                  
                   <Button
                     onClick={handleAnalyze}
                     disabled={isAnalyzing || analyzeMutation.isPending}

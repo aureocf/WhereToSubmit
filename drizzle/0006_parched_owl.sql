@@ -1,0 +1,2 @@
+ALTER TABLE `articles` ADD `analysisStatus` enum('pending','extracting','analyzing','generating_recommendations','complete','error') DEFAULT 'pending';--> statement-breakpoint
+ALTER TABLE `articles` ADD `analysisError` text;

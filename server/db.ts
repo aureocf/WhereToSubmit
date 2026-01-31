@@ -294,6 +294,35 @@ export async function resetUserPassword(
 }
 
 /**
+ * Update article analysis status
+ */
+export async function updateArticleStatus(
+  articleId: number,
+  status: 'pending' | 'extracting' | 'analyzing' | 'generating_recommendations' | 'complete' | 'error',
+  error?: string
+): Promise<boolean> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot update article status: database not available");
+    return false;
+  }
+
+  try {
+    await db
+      .update(articles)
+      .set({
+        analysisStatus: status,
+        analysisError: error || null,
+      })
+      .where(eq(articles.id, articleId));
+    return true;
+  } catch (error) {
+    console.error("[Database] Failed to update article status:", error);
+    return false;
+  }
+}
+
+/**
  * Update article with analysis results
  */
 export async function updateArticleAnalysis(

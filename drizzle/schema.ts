@@ -58,6 +58,15 @@ export const articles = mysqlTable("articles", {
   uploadedAt: timestamp("uploadedAt").defaultNow().notNull(),
   
   // AI Analysis fields
+  analysisStatus: mysqlEnum("analysisStatus", [
+    "pending",
+    "extracting",
+    "analyzing",
+    "generating_recommendations",
+    "complete",
+    "error"
+  ]).default("pending"),
+  analysisError: text("analysisError"),
   analyzed: timestamp("analyzed"),
   title: text("title"),
   abstract: text("abstract"),

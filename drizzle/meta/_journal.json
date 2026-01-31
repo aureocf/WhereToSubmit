@@ -43,6 +43,13 @@
       "when": 1769873254419,
       "tag": "0005_sweet_sharon_carter",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1769880636478,
+      "tag": "0006_parched_owl",
+      "breakpoints": true
     }
   ]
 }

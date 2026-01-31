@@ -153,3 +153,10 @@
 
 ## Novos Bugs Reportados
 - [x] Corrigir erro "Falha ao analisar artigo" - análise de artigos não está funcionando
+
+## Melhorias de UX - Barra de Progresso
+- [x] Criar componente ProgressBar com etapas visuais
+- [x] Implementar estados: Upload → Extração → Análise IA → Recomendações
+- [x] Adicionar animações e feedback visual
+- [x] Integrar barra de progresso no Dashboard
+- [x] Testar fluxo completo de upload com progresso
