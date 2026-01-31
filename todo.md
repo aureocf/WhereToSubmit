@@ -150,3 +150,6 @@
 ## Bugs Reportados
 - [x] Corrigir problema de redirecionamento após login - usuário fica na página inicial
 - [x] Integrar com conta ChatGPT do usuário (chave de API da OpenAI)
+
+## Novos Bugs Reportados
+- [x] Corrigir erro "Falha ao analisar artigo" - análise de artigos não está funcionando

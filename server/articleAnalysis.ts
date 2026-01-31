@@ -1,23 +1,20 @@
-import * as pdfParse from 'pdf-parse';
+import { PDFParse } from 'pdf-parse';
 import { invokeLLM } from './_core/llm';
-import axios from 'axios';
 
 /**
  * Extract text from PDF file
  */
 export async function extractTextFromPDF(pdfUrl: string): Promise<string> {
   try {
-    // Download PDF
-    const response = await axios.get(pdfUrl, {
-      responseType: 'arraybuffer',
-    });
+    // Use PDFParse class to extract text from URL
+    const parser = new PDFParse({ url: pdfUrl });
+    const result = await parser.getText();
     
-    const pdfBuffer = Buffer.from(response.data);
+    if (!result.text || result.text.trim().length === 0) {
+      throw new Error('PDF não contém texto extraível');
+    }
     
-    // Extract text
-    const data = await (pdfParse as any).default(pdfBuffer);
-    
-    return data.text;
+    return result.text;
   } catch (error) {
     console.error('[PDF] Failed to extract text:', error);
     throw new Error('Falha ao extrair texto do PDF');
