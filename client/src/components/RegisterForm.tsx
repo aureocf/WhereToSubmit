@@ -16,7 +16,7 @@ const registerSchema = z.object({
   gender: z.enum(["male", "female", "other", "prefer_not_to_say"]),
   email: z.string().email("Insira um email válido"),
   birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data de nascimento inválida"),
-  phone: z.string().min(10, "Insira DDI + DDD válidos"),
+  phone: z.string().regex(/^\+\d+$/, "Celular deve estar no formato +$$$$$$$$$$$$$ (apenas números após o sinal de +, sem espaços)"),
   profession: z.string().min(2, "Profissão é obrigatória"),
   institution: z.string().min(2, "Instituição é obrigatória"),
   academicLevel: z.enum([

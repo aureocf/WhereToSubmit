@@ -113,3 +113,7 @@
 
 ## Bugs Reportados
 - [x] Corrigir redirecionamento após login - usuário não consegue acessar dashboard
+
+## Melhorias Solicitadas
+- [x] Reconfigurar validação de celular para aceitar apenas formato +$$$$$$$$$$$$$ (sem espaços ou caracteres especiais)
+- [x] Adicionar mensagem de erro clara para formato de celular
