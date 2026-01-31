@@ -102,7 +102,10 @@ export default function History() {
       {/* Header */}
       <header className="bg-white border-b">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-blue-600">WhereToSubmit</h1>
+          <div>
+            <h1 className="text-2xl font-bold text-blue-600">WhereToSubmit</h1>
+            <p className="text-xs text-gray-600 mt-0.5">por Dr. Aureo do Carmo Filho</p>
+          </div>
           <div className="flex items-center gap-4">
             <Button onClick={() => setLocation("/dashboard")} variant="ghost" size="sm">
               <ArrowLeft className="h-4 w-4 mr-2" />

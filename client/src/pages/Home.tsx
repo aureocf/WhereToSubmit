@@ -26,7 +26,10 @@ export default function Home() {
       {/* Header */}
       <header className="container mx-auto px-4 py-6">
         <nav className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-blue-600">WhereToSubmit</h1>
+          <div>
+            <h1 className="text-2xl font-bold text-blue-600">WhereToSubmit</h1>
+            <p className="text-xs text-gray-600 mt-0.5">por Dr. Aureo do Carmo Filho</p>
+          </div>
           <div className="space-x-4">
             <Button variant="ghost" onClick={() => setShowLogin(true)}>
               Login

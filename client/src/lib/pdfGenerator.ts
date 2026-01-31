@@ -19,6 +19,11 @@ interface Recommendation {
   submissionUrl: string | null;
   matchScore: number | null;
   reasoning: string | null;
+  publicationTime: string | null;
+  qualis: string | null;
+  rejectionRate: number | null;
+  publicationFeeUSD: string | null;
+  publicationFeeBRL: string | null;
 }
 
 export function generatePDFReport(
@@ -129,6 +134,18 @@ export function generatePDFReport(
     }
     if (rec.impactFactor) {
       addText(`Fator de Impacto: ${rec.impactFactor}`, 10);
+    }
+    if (rec.qualis) {
+      addText(`Qualis: ${rec.qualis}`, 10);
+    }
+    if (rec.publicationTime) {
+      addText(`Tempo de Publicação: ${rec.publicationTime}`, 10);
+    }
+    if (rec.rejectionRate !== null) {
+      addText(`Taxa de Rejeição: ${rec.rejectionRate}%`, 10);
+    }
+    if (rec.publicationFeeBRL) {
+      addText(`Preço de Publicação: ${rec.publicationFeeBRL}`, 10);
     }
     
     // Scope

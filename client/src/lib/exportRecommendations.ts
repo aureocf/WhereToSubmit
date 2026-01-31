@@ -8,6 +8,11 @@ interface JournalRecommendation {
   submissionUrl: string | null;
   matchScore: number | null;
   reasoning: string | null;
+  publicationTime: string | null;
+  qualis: string | null;
+  rejectionRate: number | null;
+  publicationFeeUSD: string | null;
+  publicationFeeBRL: string | null;
 }
 
 interface ExportOptions {
@@ -18,6 +23,10 @@ interface ExportOptions {
   includeSubmissionUrl?: boolean;
   includeMatchScore?: boolean;
   includeReasoning?: boolean;
+  includeQualis?: boolean;
+  includePublicationTime?: boolean;
+  includeRejectionRate?: boolean;
+  includePublicationFeeBRL?: boolean;
 }
 
 /**
@@ -36,13 +45,21 @@ export function exportToCSV(
     includeSubmissionUrl = true,
     includeMatchScore = true,
     includeReasoning = true,
+    includeQualis = true,
+    includePublicationTime = true,
+    includeRejectionRate = true,
+    includePublicationFeeBRL = true,
   } = options;
 
   // Build CSV header
   const headers = ['Revista'];
   if (includeISSN) headers.push('ISSN');
   if (includePublisher) headers.push('Editora');
+  if (includeQualis) headers.push('Qualis');
   if (includeImpactFactor) headers.push('Impact Factor');
+  if (includePublicationTime) headers.push('Tempo Publicação');
+  if (includeRejectionRate) headers.push('Taxa Rejeição (%)');
+  if (includePublicationFeeBRL) headers.push('Preço (R$)');
   if (includeMatchScore) headers.push('Match Score (%)');
   if (includeScope) headers.push('Escopo');
   if (includeReasoning) headers.push('Justificativa');
@@ -53,7 +70,11 @@ export function exportToCSV(
     const row = [escapeCSV(rec.journalName)];
     if (includeISSN) row.push(escapeCSV(rec.issn || '—'));
     if (includePublisher) row.push(escapeCSV(rec.publisher || '—'));
+    if (includeQualis) row.push(escapeCSV(rec.qualis || '—'));
     if (includeImpactFactor) row.push(escapeCSV(rec.impactFactor || '—'));
+    if (includePublicationTime) row.push(escapeCSV(rec.publicationTime || '—'));
+    if (includeRejectionRate) row.push(rec.rejectionRate?.toString() || '—');
+    if (includePublicationFeeBRL) row.push(escapeCSV(rec.publicationFeeBRL || '—'));
     if (includeMatchScore) row.push(rec.matchScore?.toString() || '—');
     if (includeScope) row.push(escapeCSV(rec.scope || '—'));
     if (includeReasoning) row.push(escapeCSV(rec.reasoning || '—'));
@@ -92,6 +113,10 @@ export function exportToExcel(
     includeSubmissionUrl = true,
     includeMatchScore = true,
     includeReasoning = true,
+    includeQualis = true,
+    includePublicationTime = true,
+    includeRejectionRate = true,
+    includePublicationFeeBRL = true,
   } = options;
 
   // Build HTML table
@@ -114,7 +139,11 @@ export function exportToExcel(
             <th>Revista</th>
             ${includeISSN ? '<th>ISSN</th>' : ''}
             ${includePublisher ? '<th>Editora</th>' : ''}
+            ${includeQualis ? '<th>Qualis</th>' : ''}
             ${includeImpactFactor ? '<th>Impact Factor</th>' : ''}
+            ${includePublicationTime ? '<th>Tempo Publicação</th>' : ''}
+            ${includeRejectionRate ? '<th>Taxa Rejeição (%)</th>' : ''}
+            ${includePublicationFeeBRL ? '<th>Preço (R$)</th>' : ''}
             ${includeMatchScore ? '<th>Match Score (%)</th>' : ''}
             ${includeScope ? '<th>Escopo</th>' : ''}
             ${includeReasoning ? '<th>Justificativa</th>' : ''}
@@ -129,7 +158,11 @@ export function exportToExcel(
     html += `<td>${escapeHTML(rec.journalName)}</td>`;
     if (includeISSN) html += `<td>${escapeHTML(rec.issn || '—')}</td>`;
     if (includePublisher) html += `<td>${escapeHTML(rec.publisher || '—')}</td>`;
+    if (includeQualis) html += `<td>${escapeHTML(rec.qualis || '—')}</td>`;
     if (includeImpactFactor) html += `<td>${escapeHTML(rec.impactFactor || '—')}</td>`;
+    if (includePublicationTime) html += `<td>${escapeHTML(rec.publicationTime || '—')}</td>`;
+    if (includeRejectionRate) html += `<td>${rec.rejectionRate || '—'}</td>`;
+    if (includePublicationFeeBRL) html += `<td>${escapeHTML(rec.publicationFeeBRL || '—')}</td>`;
     if (includeMatchScore) html += `<td>${rec.matchScore || '—'}</td>`;
     if (includeScope) html += `<td>${escapeHTML(rec.scope || '—')}</td>`;
     if (includeReasoning) html += `<td>${escapeHTML(rec.reasoning || '—')}</td>`;

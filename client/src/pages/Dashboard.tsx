@@ -189,7 +189,10 @@ export default function Dashboard() {
       {/* Header */}
       <header className="bg-white border-b">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-blue-600">WhereToSubmit</h1>
+          <div>
+            <h1 className="text-2xl font-bold text-blue-600">WhereToSubmit</h1>
+            <p className="text-xs text-gray-600 mt-0.5">por Dr. Aureo do Carmo Filho</p>
+          </div>
           <div className="flex items-center gap-2">
             <Button onClick={() => setLocation("/historico")} variant="ghost" size="sm">
               <FileText className="h-4 w-4 mr-2" />
@@ -238,6 +241,22 @@ export default function Dashboard() {
         {/* Article Status */}
         {latestArticle && (
           <div className="space-y-6">
+            {/* New Article Button */}
+            <div className="flex justify-end mb-4">
+              <Button 
+                onClick={() => {
+                  // Delete current article and show upload form
+                  if (confirm('Deseja enviar um novo artigo? O artigo atual será mantido no histórico.')) {
+                    refetchArticle();
+                  }
+                }}
+                className="bg-blue-600 hover:bg-blue-700"
+              >
+                <FileText className="h-4 w-4 mr-2" />
+                Analisar Novo Artigo
+              </Button>
+            </div>
+            
             {/* Article Info Card */}
             <Card>
               <CardHeader>

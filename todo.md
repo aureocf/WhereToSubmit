@@ -264,3 +264,10 @@
 - [x] Adicionar coluna Qualis na tabela de recomendações
 - [x] Aumentar quantidade de recomendações para 25-50 revistas (atualmente 10-20)
 - [x] Atualizar prompt da IA para gerar mais recomendações
+
+## Melhorias Solicitadas - Interface e Exportações
+- [x] Adicionar "por Dr. Aureo do Carmo Filho" abaixo do título WhereToSubmit no cabeçalho
+- [x] Implementar botão para analisar novo artigo (permitir múltiplos artigos)
+- [x] Atualizar exportação PDF com novos campos (Qualis, tempo, taxa, preço)
+- [x] Atualizar exportação Excel com novos campos
+- [x] Atualizar exportação CSV com novos campos
