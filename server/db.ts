@@ -1,6 +1,6 @@
 import { eq, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, articles, InsertArticle } from "../drizzle/schema";
+import { InsertUser, users, articles, InsertArticle, journalRecommendations, InsertJournalRecommendation } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -272,4 +272,99 @@ export async function resetUserPassword(
     console.error("[Database] Failed to reset password:", error);
     return false;
   }
+}
+
+/**
+ * Update article with analysis results
+ */
+export async function updateArticleAnalysis(
+  articleId: number,
+  analysis: {
+    title: string;
+    abstract: string;
+    keywords: string;
+    researchArea: string;
+    methodology: string;
+    academicLevel: 'undergraduate' | 'masters' | 'doctorate' | 'postdoctorate';
+  }
+): Promise<boolean> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot update article: database not available");
+    return false;
+  }
+
+  try {
+    await db
+      .update(articles)
+      .set({
+        ...analysis,
+        analyzed: new Date(),
+      })
+      .where(eq(articles.id, articleId));
+    return true;
+  } catch (error) {
+    console.error("[Database] Failed to update article analysis:", error);
+    return false;
+  }
+}
+
+/**
+ * Save journal recommendations
+ */
+export async function saveJournalRecommendations(
+  articleId: number,
+  recommendations: InsertJournalRecommendation[]
+): Promise<boolean> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot save recommendations: database not available");
+    return false;
+  }
+
+  try {
+    await db.insert(journalRecommendations).values(recommendations);
+    return true;
+  } catch (error) {
+    console.error("[Database] Failed to save recommendations:", error);
+    return false;
+  }
+}
+
+/**
+ * Get journal recommendations for an article
+ */
+export async function getJournalRecommendations(articleId: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get recommendations: database not available");
+    return [];
+  }
+
+  const recs = await db
+    .select()
+    .from(journalRecommendations)
+    .where(eq(journalRecommendations.articleId, articleId))
+    .orderBy(desc(journalRecommendations.matchScore));
+
+  return recs;
+}
+
+/**
+ * Get article by ID
+ */
+export async function getArticleById(articleId: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get article: database not available");
+    return undefined;
+  }
+
+  const result = await db
+    .select()
+    .from(articles)
+    .where(eq(articles.id, articleId))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : undefined;
 }

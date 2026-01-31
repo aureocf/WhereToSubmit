@@ -56,7 +56,41 @@ export const articles = mysqlTable("articles", {
   fileSize: int("fileSize").notNull(),
   mimeType: varchar("mimeType", { length: 100 }).notNull(),
   uploadedAt: timestamp("uploadedAt").defaultNow().notNull(),
+  
+  // AI Analysis fields
+  analyzed: timestamp("analyzed"),
+  title: text("title"),
+  abstract: text("abstract"),
+  keywords: text("keywords"),
+  researchArea: text("researchArea"),
+  methodology: text("methodology"),
+  academicLevel: mysqlEnum("academicLevel", [
+    "undergraduate",
+    "masters",
+    "doctorate",
+    "postdoctorate"
+  ]),
 });
 
 export type Article = typeof articles.$inferSelect;
 export type InsertArticle = typeof articles.$inferInsert;
+
+/**
+ * Journal recommendations table
+ */
+export const journalRecommendations = mysqlTable("journal_recommendations", {
+  id: int("id").autoincrement().primaryKey(),
+  articleId: int("articleId").notNull(),
+  journalName: text("journalName").notNull(),
+  issn: varchar("issn", { length: 20 }),
+  publisher: text("publisher"),
+  impactFactor: varchar("impactFactor", { length: 20 }),
+  scope: text("scope"),
+  submissionUrl: text("submissionUrl"),
+  matchScore: int("matchScore"),
+  reasoning: text("reasoning"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type JournalRecommendation = typeof journalRecommendations.$inferSelect;
+export type InsertJournalRecommendation = typeof journalRecommendations.$inferInsert;

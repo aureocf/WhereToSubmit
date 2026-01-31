@@ -70,3 +70,17 @@
 - [x] Criar página de redefinição de senha
 - [x] Adicionar link "Esqueci minha senha" no formulário de login
 - [x] Testar fluxo completo de recuperação de senha
+
+## Análise de Artigos com IA
+- [x] Adicionar campos de análise na tabela de artigos (título, resumo, palavras-chave, área de pesquisa)
+- [x] Criar tabela de recomendações de revistas
+- [x] Instalar biblioteca para extração de texto de PDFs
+- [x] Implementar função de extração de texto de PDF
+- [x] Criar prompts para análise de artigos com OpenAI
+- [x] Implementar função de análise de artigo com IA
+- [x] Implementar geração de recomendações de revistas
+- [x] Criar procedimento tRPC para análise de artigo
+- [x] Atualizar dashboard para mostrar análise e recomendações
+- [x] Adicionar botão "Analisar Artigo" no dashboard
+- [x] Criar visualização de recomendações de revistas
+- [x] Testar análise completa de artigo

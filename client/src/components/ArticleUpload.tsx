@@ -4,7 +4,11 @@ import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { Loader2, Upload, FileText } from "lucide-react";
 
-export function ArticleUpload() {
+interface ArticleUploadProps {
+  onSuccess?: () => void;
+}
+
+export function ArticleUpload({ onSuccess }: ArticleUploadProps = {}) {
   const [isUploading, setIsUploading] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -16,6 +20,7 @@ export function ArticleUpload() {
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
+      onSuccess?.();
     },
     onError: (error) => {
       toast.error(error.message || "❌ Algo deu errado. Tente novamente.");

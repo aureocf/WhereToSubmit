@@ -2,26 +2,59 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { ArticleUpload } from "@/components/ArticleUpload";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import { trpc } from "@/lib/trpc";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { FileText, LogOut, Loader2 } from "lucide-react";
+import { FileText, LogOut, Loader2, Sparkles, ExternalLink, Award } from "lucide-react";
 import { useLocation } from "wouter";
+import { toast } from "sonner";
+import { useState } from "react";
 
 export default function Dashboard() {
   const { user, loading: authLoading, logout } = useAuth();
   const [, setLocation] = useLocation();
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
 
-  const { data: latestArticle, isLoading: articleLoading } = trpc.articles.getLatest.useQuery(
+  const { data: latestArticle, isLoading: articleLoading, refetch: refetchArticle } = trpc.articles.getLatest.useQuery(
     undefined,
     {
       enabled: !!user,
     }
   );
 
+  const { data: recommendationsData, isLoading: recsLoading, refetch: refetchRecs } = trpc.articles.getRecommendations.useQuery(
+    { articleId: latestArticle?.id || 0 },
+    {
+      enabled: !!latestArticle?.id && !!latestArticle?.analyzed,
+    }
+  );
+
+  const analyzeMutation = trpc.articles.analyze.useMutation({
+    onSuccess: () => {
+      toast.success("✅ Análise concluída com sucesso!");
+      refetchArticle();
+      refetchRecs();
+      setIsAnalyzing(false);
+    },
+    onError: (error) => {
+      toast.error(error.message || "Falha ao analisar artigo");
+      setIsAnalyzing(false);
+    },
+  });
+
   const handleLogout = () => {
     logout();
     setLocation("/");
+  };
+
+  const handleAnalyze = () => {
+    if (!latestArticle?.id) return;
+    
+    setIsAnalyzing(true);
+    toast.info("🔍 Analisando artigo... Isso pode levar alguns minutos.");
+    analyzeMutation.mutate({ articleId: latestArticle.id });
   };
 
   if (authLoading) {
@@ -37,6 +70,13 @@ export default function Dashboard() {
     return null;
   }
 
+  const academicLevelLabels = {
+    undergraduate: "Graduação",
+    masters: "Mestrado",
+    doctorate: "Doutorado",
+    postdoctorate: "Pós-Doutorado",
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
@@ -51,84 +91,227 @@ export default function Dashboard() {
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 py-8 max-w-4xl">
-        <div className="space-y-6">
-          {/* Welcome Card */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Bem-vindo, {user.name || user.email}!</CardTitle>
-              <CardDescription>
-                Gerencie seus artigos científicos e receba recomendações de revistas
-              </CardDescription>
-            </CardHeader>
-          </Card>
-
-          {/* Article Status Card */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <FileText className="h-5 w-5 mr-2" />
-                Status do Artigo
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {articleLoading ? (
-                <div className="flex items-center justify-center py-8">
-                  <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
-                </div>
-              ) : latestArticle ? (
-                <div className="space-y-2">
-                  <p className="text-sm text-gray-600">
-                    <span className="font-medium">Arquivo:</span> {latestArticle.fileName}
-                  </p>
-                  <p className="text-sm text-gray-600">
-                    <span className="font-medium">Enviado em:</span>{" "}
-                    {format(new Date(latestArticle.uploadedAt), "dd 'de' MMMM 'de' yyyy 'às' HH:mm", {
-                      locale: ptBR,
-                    })}
-                  </p>
-                  <p className="text-sm text-green-600 font-medium mt-4">
-                    ✅ Artigo recebido com sucesso. Em breve você receberá recomendações.
-                  </p>
-                </div>
-              ) : (
-                <p className="text-sm text-gray-500 py-4">
-                  Nenhum artigo enviado ainda.
-                </p>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Upload Card */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Enviar Novo Artigo</CardTitle>
-              <CardDescription>
-                Faça upload do seu artigo científico em formato PDF ou DOCX
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ArticleUpload />
-            </CardContent>
-          </Card>
-        </div>
-      </main>
-
-      {/* Footer */}
-      <footer className="bg-white border-t mt-12">
-        <div className="container mx-auto px-4 py-6 text-center text-sm text-gray-600">
-          <p>
-            <a href="/termos" className="hover:underline" target="_blank">
-              Termos de Uso
-            </a>
-            {" | "}
-            <a href="/privacidade" className="hover:underline" target="_blank">
-              Política de Privacidade
-            </a>
+      <main className="container mx-auto px-4 py-8 max-w-5xl">
+        {/* Welcome Section */}
+        <div className="mb-8">
+          <h2 className="text-3xl font-bold text-gray-900 mb-2">
+            Olá, {user.name || "Pesquisador"}!
+          </h2>
+          <p className="text-gray-600">
+            Gerencie seus artigos científicos e receba recomendações personalizadas de revistas acadêmicas.
           </p>
-          <p className="mt-2">© 2026 WhereToSubmit. Todos os direitos reservados.</p>
         </div>
-      </footer>
+
+        {/* Upload Section */}
+        {!latestArticle && (
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle>Envie seu Artigo</CardTitle>
+              <CardDescription>
+                Faça upload do seu artigo científico em PDF ou DOCX para receber recomendações de revistas.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ArticleUpload onSuccess={() => refetchArticle()} />
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Article Status */}
+        {latestArticle && (
+          <div className="space-y-6">
+            {/* Article Info Card */}
+            <Card>
+              <CardHeader>
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-blue-100 rounded-lg">
+                      <FileText className="h-6 w-6 text-blue-600" />
+                    </div>
+                    <div>
+                      <CardTitle className="text-xl">
+                        {latestArticle.title || latestArticle.fileName}
+                      </CardTitle>
+                      <CardDescription>
+                        Enviado em {format(new Date(latestArticle.uploadedAt), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+                      </CardDescription>
+                    </div>
+                  </div>
+                  {latestArticle.analyzed ? (
+                    <Badge variant="default" className="bg-green-600">
+                      ✓ Analisado
+                    </Badge>
+                  ) : (
+                    <Badge variant="secondary">
+                      Aguardando Análise
+                    </Badge>
+                  )}
+                </div>
+              </CardHeader>
+
+              {latestArticle.analyzed && latestArticle.abstract && (
+                <CardContent className="space-y-4">
+                  {/* Analysis Results */}
+                  <div>
+                    <h3 className="font-semibold text-gray-900 mb-2">Resumo</h3>
+                    <p className="text-sm text-gray-700 leading-relaxed">
+                      {latestArticle.abstract}
+                    </p>
+                  </div>
+
+                  <Separator />
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <h3 className="font-semibold text-gray-900 mb-2">Área de Pesquisa</h3>
+                      <p className="text-sm text-gray-700">{latestArticle.researchArea}</p>
+                    </div>
+
+                    <div>
+                      <h3 className="font-semibold text-gray-900 mb-2">Metodologia</h3>
+                      <p className="text-sm text-gray-700">{latestArticle.methodology}</p>
+                    </div>
+
+                    <div>
+                      <h3 className="font-semibold text-gray-900 mb-2">Nível Acadêmico</h3>
+                      <p className="text-sm text-gray-700">
+                        {latestArticle.academicLevel ? academicLevelLabels[latestArticle.academicLevel] : "Não especificado"}
+                      </p>
+                    </div>
+
+                    <div>
+                      <h3 className="font-semibold text-gray-900 mb-2">Palavras-chave</h3>
+                      <p className="text-sm text-gray-700">{latestArticle.keywords}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              )}
+
+              {!latestArticle.analyzed && (
+                <CardContent>
+                  <Button
+                    onClick={handleAnalyze}
+                    disabled={isAnalyzing || analyzeMutation.isPending}
+                    className="w-full"
+                    size="lg"
+                  >
+                    {isAnalyzing || analyzeMutation.isPending ? (
+                      <>
+                        <Loader2 className="h-5 w-5 mr-2 animate-spin" />
+                        Analisando artigo...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="h-5 w-5 mr-2" />
+                        Analisar Artigo com IA
+                      </>
+                    )}
+                  </Button>
+                  <p className="text-xs text-gray-500 text-center mt-2">
+                    A análise pode levar alguns minutos
+                  </p>
+                </CardContent>
+              )}
+            </Card>
+
+            {/* Recommendations */}
+            {latestArticle.analyzed && recommendationsData?.recommendations && recommendationsData.recommendations.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <div className="flex items-center gap-2">
+                    <Award className="h-5 w-5 text-blue-600" />
+                    <CardTitle>Recomendações de Revistas Científicas</CardTitle>
+                  </div>
+                  <CardDescription>
+                    Baseado na análise do seu artigo, recomendamos as seguintes revistas:
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {recommendationsData.recommendations.map((rec, index) => (
+                      <div
+                        key={rec.id}
+                        className="p-4 border rounded-lg hover:border-blue-300 transition-colors"
+                      >
+                        <div className="flex items-start justify-between mb-2">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <h4 className="font-semibold text-gray-900">{rec.journalName}</h4>
+                              <Badge variant="outline" className="text-xs">
+                                {rec.matchScore}% compatível
+                              </Badge>
+                            </div>
+                            {rec.publisher && (
+                              <p className="text-sm text-gray-600">{rec.publisher}</p>
+                            )}
+                          </div>
+                        </div>
+
+                        {rec.issn && (
+                          <p className="text-xs text-gray-500 mb-2">ISSN: {rec.issn}</p>
+                        )}
+
+                        {rec.impactFactor && (
+                          <p className="text-xs text-gray-500 mb-2">
+                            Fator de Impacto: {rec.impactFactor}
+                          </p>
+                        )}
+
+                        {rec.scope && (
+                          <p className="text-sm text-gray-700 mb-3">{rec.scope}</p>
+                        )}
+
+                        <div className="bg-blue-50 p-3 rounded-md mb-3">
+                          <p className="text-sm text-gray-700">
+                            <span className="font-semibold">Por que recomendamos:</span> {rec.reasoning}
+                          </p>
+                        </div>
+
+                        {rec.submissionUrl && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            asChild
+                            className="w-full"
+                          >
+                            <a
+                              href={rec.submissionUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Acessar Página de Submissão
+                              <ExternalLink className="h-4 w-4 ml-2" />
+                            </a>
+                          </Button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Loading Recommendations */}
+            {latestArticle.analyzed && recsLoading && (
+              <Card>
+                <CardContent className="py-8 flex items-center justify-center">
+                  <Loader2 className="h-6 w-6 animate-spin text-blue-600 mr-2" />
+                  <span className="text-gray-600">Carregando recomendações...</span>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        )}
+
+        {articleLoading && (
+          <Card>
+            <CardContent className="py-8 flex items-center justify-center">
+              <Loader2 className="h-6 w-6 animate-spin text-blue-600 mr-2" />
+              <span className="text-gray-600">Carregando...</span>
+            </CardContent>
+          </Card>
+        )}
+      </main>
     </div>
   );
 }

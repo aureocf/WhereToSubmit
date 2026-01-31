@@ -3,11 +3,12 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
-import { createUser, getUserByEmail, getLatestArticle, createArticle, setPasswordResetToken, getUserByResetToken, resetUserPassword } from "./db";
+import { createUser, getUserByEmail, getLatestArticle, createArticle, setPasswordResetToken, getUserByResetToken, resetUserPassword, updateArticleAnalysis, saveJournalRecommendations, getJournalRecommendations, getArticleById } from "./db";
 import { sendToGoogleSheets, formatGender, formatAcademicLevel } from "./googleSheets";
 import { storagePut } from "./storage";
 import { nanoid } from "nanoid";
 import { sendWelcomeEmail, notifyUserRegistration, sendPasswordResetEmail, sendPasswordResetConfirmationEmail } from "./email";
+import { extractTextFromPDF, analyzeArticleWithAI, generateJournalRecommendations } from "./articleAnalysis";
 import { TRPCError } from "@trpc/server";
 
 // Password hashing utilities
@@ -311,6 +312,120 @@ export const appRouter = router({
       const article = await getLatestArticle(ctx.user.id);
       return article;
     }),
+    analyze: protectedProcedure
+      .input(
+        z.object({
+          articleId: z.number(),
+        })
+      )
+      .mutation(async ({ input, ctx }) => {
+        // Get article
+        const article = await getArticleById(input.articleId);
+        
+        if (!article) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Artigo não encontrado.",
+          });
+        }
+
+        // Check if user owns the article
+        if (article.userId !== ctx.user.id) {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "Você não tem permissão para analisar este artigo.",
+          });
+        }
+
+        // Check if already analyzed
+        if (article.analyzed) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Este artigo já foi analisado.",
+          });
+        }
+
+        try {
+          // Extract text from PDF
+          const text = await extractTextFromPDF(article.fileUrl);
+
+          // Analyze with AI
+          const analysis = await analyzeArticleWithAI(text);
+
+          // Save analysis to database
+          await updateArticleAnalysis(input.articleId, {
+            title: analysis.title,
+            abstract: analysis.abstract,
+            keywords: analysis.keywords.join(', '),
+            researchArea: analysis.researchArea,
+            methodology: analysis.methodology,
+            academicLevel: analysis.academicLevel,
+          });
+
+          // Generate journal recommendations
+          const recommendations = await generateJournalRecommendations(analysis);
+
+          // Save recommendations to database
+          const recsToSave = recommendations.map(rec => ({
+            articleId: input.articleId,
+            journalName: rec.journalName,
+            issn: rec.issn || null,
+            publisher: rec.publisher || null,
+            impactFactor: rec.impactFactor || null,
+            scope: rec.scope || null,
+            submissionUrl: rec.submissionUrl || null,
+            matchScore: rec.matchScore,
+            reasoning: rec.reasoning,
+          }));
+          await saveJournalRecommendations(input.articleId, recsToSave);
+
+          return {
+            success: true,
+            message: "✅ Análise concluída! Veja as recomendações de revistas abaixo.",
+            analysis,
+            recommendations,
+          };
+        } catch (error) {
+          console.error('[Article Analysis] Error:', error);
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Falha ao analisar artigo. Tente novamente.",
+          });
+        }
+      }),
+    getRecommendations: protectedProcedure
+      .input(
+        z.object({
+          articleId: z.number(),
+        })
+      )
+      .query(async ({ input, ctx }) => {
+        // Get article
+        const article = await getArticleById(input.articleId);
+        
+        if (!article) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Artigo não encontrado.",
+          });
+        }
+
+        // Check if user owns the article
+        if (article.userId !== ctx.user.id) {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "Você não tem permissão para ver as recomendações deste artigo.",
+          });
+        }
+
+        // Get recommendations
+        const recommendations = await getJournalRecommendations(input.articleId);
+
+        return {
+          article,
+          recommendations,
+        };
+      }),
   }),
 });
 
