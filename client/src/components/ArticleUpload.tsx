@@ -37,17 +37,25 @@ export function ArticleUpload({ onSuccess }: ArticleUploadProps = {}) {
     // Validate file type
     const allowedTypes = ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"];
     if (!allowedTypes.includes(file.type)) {
-      toast.error("Apenas PDF ou DOCX de até 10MB são aceitos.");
+      toast.error("❌ Formato inválido! Apenas arquivos PDF ou DOCX são aceitos.");
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
       return;
     }
 
     // Validate file size (10MB max)
     const maxSize = 10 * 1024 * 1024; // 10MB
     if (file.size > maxSize) {
-      toast.error("Apenas PDF ou DOCX de até 10MB são aceitos.");
+      const fileSizeMB = (file.size / 1024 / 1024).toFixed(2);
+      toast.error(`❌ Arquivo muito grande! Tamanho: ${fileSizeMB}MB. Máximo permitido: 10MB.`);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
       return;
     }
 
+    toast.success("✅ Arquivo válido! Pronto para enviar.");
     setSelectedFile(file);
   };
 

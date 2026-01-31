@@ -163,3 +163,10 @@
 
 ## Bug Crítico - Extração de PDF
 - [x] Corrigir problema de extração de texto de PDF - análise não está sendo executada
+
+## Novas Funcionalidades - Validação e Preview
+- [x] Implementar validação de tamanho máximo de arquivo (10MB)
+- [x] Adicionar validação de tipo MIME (PDF e DOCX)
+- [x] Criar componente de preview de PDF inline
+- [x] Integrar preview no Dashboard
+- [x] Adicionar feedback visual de validação no upload

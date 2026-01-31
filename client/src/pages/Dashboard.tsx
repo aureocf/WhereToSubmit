@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { useState, useEffect } from "react";
 import { generatePDFReport } from "@/lib/pdfGenerator";
 import { AnalysisProgress, AnalysisStep } from "@/components/AnalysisProgress";
+import { PDFPreview } from "@/components/PDFPreview";
 
 export default function Dashboard() {
   const { user, loading: authLoading, logout } = useAuth();
@@ -212,15 +213,25 @@ export default function Dashboard() {
                       </CardDescription>
                     </div>
                   </div>
-                  {latestArticle.analyzed ? (
-                    <Badge variant="default" className="bg-green-600">
-                      ✓ Analisado
-                    </Badge>
-                  ) : (
-                    <Badge variant="secondary">
-                      Aguardando Análise
-                    </Badge>
-                  )}
+                  <div className="flex items-center gap-2">
+                    {latestArticle.analyzed ? (
+                      <Badge variant="default" className="bg-green-600">
+                        ✓ Analisado
+                      </Badge>
+                    ) : (
+                      <Badge variant="secondary">
+                        Aguardando Análise
+                      </Badge>
+                    )}
+                    
+                    {/* PDF Preview Button */}
+                    {latestArticle.mimeType === 'application/pdf' && (
+                      <PDFPreview 
+                        pdfUrl={latestArticle.fileUrl} 
+                        fileName={latestArticle.fileName}
+                      />
+                    )}
+                  </div>
                 </div>
               </CardHeader>
 
