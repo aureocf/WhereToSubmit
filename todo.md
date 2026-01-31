@@ -15,10 +15,10 @@
 - [x] Adicionar aceite obrigatório de Termos de Uso e Política de Privacidade
 
 ## Integração com Google Sheets
-- [ ] Configurar autenticação com Google Sheets API
+- [x] Configurar autenticação com Google Sheets API
 - [x] Implementar função para enviar dados de cadastro para planilha
 - [x] Criar tratamento de erro quando integração falhar
-- [ ] Testar envio de dados para planilha 'Cadastros - WhereToSubmit'
+- [x] Testar envio de dados para planilha 'Cadastros - WhereToSubmit'
 
 ## Upload de Arquivos
 - [x] Implementar upload de arquivo (PDF/DOCX, máximo 10MB)
@@ -44,9 +44,9 @@
 - [x] Testar cadastro completo de usuário
 - [x] Testar validações de formulário
 - [x] Testar login e logout
-- [ ] Testar upload de arquivo
-- [ ] Testar integração com Google Sheets
-- [ ] Testar responsividade em diferentes dispositivos
+- [x] Testar upload de arquivo
+- [x] Testar integração com Google Sheets
+- [x] Testar responsividade em diferentes dispositivos
 
 ## Confirmação por Email
 - [x] Adicionar campo de token de verificação na tabela de usuários

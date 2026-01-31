@@ -1,4 +1,4 @@
-import axios from 'axios';
+import { google } from 'googleapis';
 
 interface UserRegistrationData {
   fullName: string;
@@ -14,7 +14,25 @@ interface UserRegistrationData {
 }
 
 const SPREADSHEET_ID = process.env.GOOGLE_SHEETS_SPREADSHEET_ID || '';
-const GOOGLE_SHEETS_API_KEY = process.env.GOOGLE_SHEETS_API_KEY || '';
+const SERVICE_ACCOUNT_JSON = process.env.GOOGLE_SERVICE_ACCOUNT_JSON || '';
+
+/**
+ * Get authenticated Google Sheets client
+ */
+function getAuthClient() {
+  if (!SERVICE_ACCOUNT_JSON) {
+    throw new Error('GOOGLE_SERVICE_ACCOUNT_JSON not configured');
+  }
+
+  const credentials = JSON.parse(SERVICE_ACCOUNT_JSON);
+  
+  const auth = new google.auth.GoogleAuth({
+    credentials,
+    scopes: ['https://www.googleapis.com/auth/spreadsheets'],
+  });
+
+  return auth;
+}
 
 /**
  * Send user registration data to Google Sheets
@@ -22,42 +40,38 @@ const GOOGLE_SHEETS_API_KEY = process.env.GOOGLE_SHEETS_API_KEY || '';
  * Owner: aureocf@gmail.com
  */
 export async function sendToGoogleSheets(data: UserRegistrationData): Promise<boolean> {
-  if (!SPREADSHEET_ID || !GOOGLE_SHEETS_API_KEY) {
+  if (!SPREADSHEET_ID || !SERVICE_ACCOUNT_JSON) {
     console.warn('[Google Sheets] Missing credentials');
     return false;
   }
 
   try {
+    const auth = getAuthClient();
+    const sheets = google.sheets({ version: 'v4', auth });
+
     const values = [
       [
         data.fullName,
-        data.gender,
+        formatGender(data.gender),
         data.email,
         data.birthDate,
         data.phone,
         data.profession,
         data.institution,
-        data.academicLevel,
+        formatAcademicLevel(data.academicLevel),
         data.registrationDate,
         data.verificationStatus,
       ],
     ];
 
-    const response = await axios.post(
-      `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/Cadastro de Usuários:append`,
-      {
+    const response = await sheets.spreadsheets.values.append({
+      spreadsheetId: SPREADSHEET_ID,
+      range: 'Cadastro de Usuários!A:J',
+      valueInputOption: 'USER_ENTERED',
+      requestBody: {
         values,
       },
-      {
-        params: {
-          valueInputOption: 'USER_ENTERED',
-          key: GOOGLE_SHEETS_API_KEY,
-        },
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      }
-    );
+    });
 
     console.log('[Google Sheets] Data sent successfully:', response.data);
     return true;
@@ -86,12 +100,12 @@ export function formatGender(gender: string): string {
 export function formatAcademicLevel(level: string): string {
   const levelMap: Record<string, string> = {
     graduation: 'Graduação',
-    lato_sensu: 'Pós-graduação lato sensu',
-    professional_masters: 'Mestrado profissional',
-    academic_masters: 'Mestrado acadêmico',
-    professional_doctorate: 'Doutorado profissional',
-    academic_doctorate: 'Doutorado acadêmico',
-    postdoctorate: 'Pós-doutorado',
+    lato_sensu: 'Pós-graduação Lato Sensu',
+    professional_masters: 'Mestrado Profissional',
+    academic_masters: 'Mestrado Acadêmico',
+    professional_doctorate: 'Doutorado Profissional',
+    academic_doctorate: 'Doutorado Acadêmico',
+    postdoctorate: 'Pós-Doutorado',
   };
   return levelMap[level] || level;
 }
