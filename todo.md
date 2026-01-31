@@ -117,3 +117,10 @@
 ## Melhorias Solicitadas
 - [x] Reconfigurar validação de celular para aceitar apenas formato +$$$$$$$$$$$$$ (sem espaços ou caracteres especiais)
 - [x] Adicionar mensagem de erro clara para formato de celular
+
+## Melhorias de UX - Campo de Celular
+- [x] Adicionar placeholder "+5511999999999" no campo de celular
+- [x] Implementar máscara que adiciona "+" automaticamente
+- [x] Adicionar validação de comprimento mínimo (10 dígitos)
+- [x] Criar tooltip/dica visual com exemplo do país do usuário
+- [x] Implementar detecção automática de país pelo navegador

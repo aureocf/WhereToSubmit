@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -16,7 +16,9 @@ const registerSchema = z.object({
   gender: z.enum(["male", "female", "other", "prefer_not_to_say"]),
   email: z.string().email("Insira um email válido"),
   birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data de nascimento inválida"),
-  phone: z.string().regex(/^\+\d+$/, "Celular deve estar no formato +$$$$$$$$$$$$$ (apenas números após o sinal de +, sem espaços)"),
+  phone: z.string()
+    .regex(/^\+\d+$/, "Celular deve estar no formato +$$$$$$$$$$$$$ (apenas números após o sinal de +, sem espaços)")
+    .min(11, "Celular deve ter no mínimo 10 dígitos após o +"),
   profession: z.string().min(2, "Profissão é obrigatória"),
   institution: z.string().min(2, "Instituição é obrigatória"),
   academicLevel: z.enum([
@@ -81,6 +83,45 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
   const genderValue = watch("gender");
   const academicLevelValue = watch("academicLevel");
   const termsAccepted = watch("termsAccepted");
+  const phoneValue = watch("phone");
+
+  // Detect user's country for phone example
+  const [countryExample, setCountryExample] = useState("+5511999999999");
+
+  useEffect(() => {
+    // Detect country from browser locale
+    const locale = navigator.language || "pt-BR";
+    if (locale.includes("BR")) {
+      setCountryExample("+5511999999999");
+    } else if (locale.includes("US")) {
+      setCountryExample("+12025551234");
+    } else if (locale.includes("PT")) {
+      setCountryExample("+351912345678");
+    } else {
+      setCountryExample("+5511999999999");
+    }
+  }, []);
+
+  // Auto-add + prefix when user starts typing
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let value = e.target.value;
+    
+    // Remove all non-digit characters except +
+    value = value.replace(/[^\d+]/g, "");
+    
+    // If user deleted the +, add it back
+    if (!value.startsWith("+")) {
+      value = "+" + value.replace(/\+/g, "");
+    }
+    
+    // Remove duplicate + signs
+    const plusCount = (value.match(/\+/g) || []).length;
+    if (plusCount > 1) {
+      value = "+" + value.replace(/\+/g, "");
+    }
+    
+    setValue("phone", value, { shouldValidate: true });
+  };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -146,9 +187,14 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
         <Label htmlFor="phone">Celular (DDI + DDD) *</Label>
         <Input
           id="phone"
-          {...register("phone")}
-          placeholder="+55 11 98765-4321"
+          value={phoneValue || "+"}
+          onChange={handlePhoneChange}
+          placeholder={countryExample}
+          type="tel"
         />
+        <p className="text-xs text-gray-500">
+          🌍 Exemplo: {countryExample} (apenas números após o +)
+        </p>
         {errors.phone && (
           <p className="text-sm text-red-500">{errors.phone.message}</p>
         )}

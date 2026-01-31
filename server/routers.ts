@@ -44,7 +44,9 @@ export const appRouter = router({
           gender: z.enum(["male", "female", "other", "prefer_not_to_say"]),
           email: z.string().email("Insira um email válido"),
           birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data de nascimento inválida"),
-          phone: z.string().regex(/^\+\d+$/, "Celular deve estar no formato +$$$$$$$$$$$$$ (apenas números após o sinal de +, sem espaços)"),
+          phone: z.string()
+            .regex(/^\+\d+$/, "Celular deve estar no formato +$$$$$$$$$$$$$ (apenas números após o sinal de +, sem espaços)")
+            .min(11, "Celular deve ter no mínimo 10 dígitos após o +"),
           profession: z.string().min(2, "Profissão é obrigatória"),
           institution: z.string().min(2, "Instituição é obrigatória"),
           academicLevel: z.enum([
