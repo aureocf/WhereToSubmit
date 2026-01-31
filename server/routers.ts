@@ -444,6 +444,9 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ input, ctx }) => {
+        console.log('[Article Analysis] Procedure called with articleId:', input.articleId);
+        console.log('[Article Analysis] User:', ctx.user.id, ctx.user.email);
+        
         // Get article
         const article = await getArticleById(input.articleId);
         
@@ -486,24 +489,32 @@ export const appRouter = router({
           if (article.extractedText && article.extractedText.length > 100) {
             console.log("[Article Analysis] Using pre-extracted text:", article.extractedText.length, "characters");
             text = article.extractedText;
-          } else {
-            // Need to extract text now
-            console.log("[Article Analysis] No pre-extracted text, extracting now...");
+          } else if (article.fileKey && article.mimeType && typeof article.fileKey === 'string' && typeof article.mimeType === 'string') {
+            // Need to extract text from file now
+            console.log("[Article Analysis] No pre-extracted text, extracting from file now...");
+            console.log("[Article Analysis] FileKey:", article.fileKey, "MimeType:", article.mimeType);
             await updateArticleStatus(input.articleId, 'extracting');
             
             // Get signed URL for file access
-            if (!article.fileKey) {
-              throw new Error('Artigo não possui arquivo associado');
-            }
             console.log("[Article Analysis] Getting signed URL for:", article.fileKey);
             const { url: signedUrl } = await storageGet(article.fileKey);
-            console.log("[Article Analysis] Signed URL obtained");
+            console.log("[Article Analysis] Signed URL obtained:", signedUrl);
             
             // Extract text from article (PDF or DOCX)
-            if (!article.mimeType) {
-              throw new Error('Tipo de arquivo não especificado');
-            }
             text = await extractTextFromArticle(signedUrl, article.mimeType);
+            
+            if (!text || text.length < 100) {
+              throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "N\u00e3o foi poss\u00edvel extrair texto do arquivo. O arquivo pode estar vazio, corrompido ou protegido.",
+              });
+            }
+          } else {
+            // No text and no file - this shouldn't happen
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: "Artigo sem conte\u00fado. Por favor, envie novamente.",
+            });
           }
 
           // Truncate text if too long (to avoid token limits)
@@ -581,7 +592,10 @@ export const appRouter = router({
             recommendations,
           };
         } catch (error) {
-          console.error('[Article Analysis] Error:', error);
+          console.error('[Article Analysis] ===== ERROR CAUGHT =====');
+          console.error('[Article Analysis] Error object:', error);
+          console.error('[Article Analysis] Error type:', typeof error);
+          console.error('[Article Analysis] Error constructor:', error?.constructor?.name);
           
           // Provide more specific error messages
           let errorMessage = "Falha ao analisar artigo. Tente novamente.";

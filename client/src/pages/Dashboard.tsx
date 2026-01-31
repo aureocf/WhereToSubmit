@@ -90,12 +90,23 @@ export default function Dashboard() {
 
   const analyzeMutation = trpc.articles.analyze.useMutation({
     onMutate: () => {
+      console.log('[Dashboard] Starting analysis mutation');
       setAnalysisStep('extraction');
     },
     onError: (error) => {
-      toast.error(error.message || "Falha ao analisar artigo");
+      console.error('[Dashboard] Analysis mutation error:', error);
+      console.error('[Dashboard] Error details:', {
+        message: error.message,
+        code: error.data?.code,
+        httpStatus: error.data?.httpStatus,
+        shape: error.shape
+      });
+      toast.error(error.message || "Falha ao analisar artigo. Tente novamente.");
       setIsAnalyzing(false);
       setAnalysisStep('upload');
+    },
+    onSuccess: () => {
+      console.log('[Dashboard] Analysis mutation succeeded');
     },
   });
 
@@ -127,11 +138,31 @@ export default function Dashboard() {
   };
 
   const handleAnalyze = () => {
-    if (!latestArticle?.id) return;
-    
-    setIsAnalyzing(true);
-    toast.info("🔍 Analisando artigo... Isso pode levar alguns minutos.");
-    analyzeMutation.mutate({ articleId: latestArticle.id });
+    try {
+      if (!latestArticle?.id) {
+        console.error('[Dashboard] No article ID found');
+        toast.error('Artigo não encontrado. Recarregue a página.');
+        return;
+      }
+      
+      console.log('[Dashboard] Starting analysis for article:', latestArticle.id);
+      console.log('[Dashboard] Article details:', {
+        id: latestArticle.id,
+        fileName: latestArticle.fileName,
+        analyzed: latestArticle.analyzed
+      });
+      
+      setIsAnalyzing(true);
+      toast.info("🔍 Analisando artigo... Isso pode levar alguns minutos.");
+      
+      console.log('[Dashboard] About to call analyzeMutation.mutate');
+      analyzeMutation.mutate({ articleId: latestArticle.id });
+      console.log('[Dashboard] analyzeMutation.mutate called successfully');
+    } catch (error) {
+      console.error('[Dashboard] Error in handleAnalyze:', error);
+      toast.error('Erro inesperado. Veja o console para detalhes.');
+      setIsAnalyzing(false);
+    }
   };
 
   const handleExportPDF = () => {

@@ -338,3 +338,24 @@
 - [x] Implementar procedimento submitText que aceita texto direto
 - [x] Corrigir erros de TypeScript com campos opcionais
 - [ ] Testar fluxo completo de análise por texto
+
+## Bug Crítico - Erro em 2 Segundos ao Analisar PDF
+- [ ] Erro acontece em 2 segundos (muito rápido para ser timeout)
+- [ ] Nenhum log aparece no servidor (request não chega)
+- [ ] Nenhum erro no console do browser
+- [ ] Adicionar logs detalhados no frontend (onError da mutation)
+- [ ] Verificar se erro está sendo capturado silenciosamente
+
+## Bug Crítico - Erro 500 Antes do Procedimento
+- [ ] Adicionar logs no middleware do tRPC para capturar erro
+- [ ] Verificar context.ts para ver se há erro na autenticação
+- [ ] Verificar validação do input (articleId)
+- [ ] Identificar por que procedimento não é executado
+- [ ] Descoberta: Erro 500 (Internal Server Error) do servidor
+- [ ] Descoberta: Nenhum log aparece mesmo com console.log no início do procedimento
+
+## Bug Crítico FINAL - Erro 500 ao Analisar Arquivos
+- [x] Corrigir verificação de fileKey e mimeType que podem ser null
+- [x] Adicionar verificações robustas antes de chamar storageGet (typeof === 'string')
+- [x] Adicionar logs detalhados para debug
+- [ ] Testar análise de PDF e DOCX após correção
