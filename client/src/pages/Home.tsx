@@ -25,12 +25,12 @@ export default function Home() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
       {/* Header */}
       <header className="container mx-auto px-4 py-6">
-        <nav className="flex items-center justify-between">
-          <div>
+        <nav className="flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="text-center md:text-left">
             <h1 className="text-2xl font-bold text-blue-600">WhereToSubmit</h1>
             <p className="text-xs text-gray-600 mt-0.5">por Dr. Aureo do Carmo Filho</p>
           </div>
-          <div className="space-x-4">
+          <div className="flex items-center justify-center space-x-4 w-full md:w-auto">
             <Button variant="ghost" onClick={() => setShowLogin(true)}>
               Login
             </Button>

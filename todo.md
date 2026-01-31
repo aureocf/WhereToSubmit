@@ -315,3 +315,7 @@
 - [x] Identificar causa raiz (duplo truncamento: 8k na função analyzeArticleWithAI)
 - [x] Aumentar limite de 8.000 para 30.000 caracteres na análise
 - [x] Remover botão "Visualizar PDF" que não funciona
+
+## Bug - Layout Mobile
+- [x] Adicionar espaçamento entre título e botões login/cadastro no mobile (gap-4)
+- [x] Centralizar botões login/cadastro na versão mobile (flex-col no mobile, flex-row no desktop)
