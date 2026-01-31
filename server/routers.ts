@@ -407,7 +407,7 @@ export const appRouter = router({
             journalName: rec.journalName,
             issn: rec.issn || null,
             publisher: rec.publisher || null,
-            impactFactor: rec.impactFactor || null,
+            impactFactor: rec.impactFactor ? String(rec.impactFactor) : null,
             scope: rec.scope || null,
             submissionUrl: rec.submissionUrl || null,
             matchScore: rec.matchScore,

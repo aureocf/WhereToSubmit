@@ -1,23 +1,62 @@
-import { PDFParse } from 'pdf-parse';
 import { invokeLLM } from './_core/llm';
+import { exec } from 'child_process';
+import { promisify } from 'util';
+import { writeFile, unlink } from 'fs/promises';
+import { join } from 'path';
+import { tmpdir } from 'os';
+import { nanoid } from 'nanoid';
+
+const execAsync = promisify(exec);
 
 /**
- * Extract text from PDF file
+ * Extract text from PDF file using pdftotext (poppler-utils)
  */
 export async function extractTextFromPDF(pdfUrl: string): Promise<string> {
+  let tempPdfPath: string | null = null;
+  let tempTxtPath: string | null = null;
+  
   try {
-    // Use PDFParse class to extract text from URL
-    const parser = new PDFParse({ url: pdfUrl });
-    const result = await parser.getText();
+    // Download PDF to temp file
+    const response = await fetch(pdfUrl);
+    if (!response.ok) {
+      throw new Error(`Failed to download PDF: ${response.statusText}`);
+    }
     
-    if (!result.text || result.text.trim().length === 0) {
+    const pdfBuffer = Buffer.from(await response.arrayBuffer());
+    
+    // Create temp file paths
+    const tempId = nanoid();
+    tempPdfPath = join(tmpdir(), `article-${tempId}.pdf`);
+    tempTxtPath = join(tmpdir(), `article-${tempId}.txt`);
+    
+    // Save PDF to temp file
+    await writeFile(tempPdfPath, pdfBuffer);
+    
+    // Extract text using pdftotext
+    await execAsync(`pdftotext "${tempPdfPath}" "${tempTxtPath}"`);
+    
+    // Read extracted text
+    const textBuffer = await require('fs/promises').readFile(tempTxtPath);
+    const text = textBuffer.toString('utf-8').trim();
+    
+    if (!text || text.length === 0) {
       throw new Error('PDF não contém texto extraível');
     }
     
-    return result.text;
+    console.log(`[PDF] Successfully extracted ${text.length} characters from PDF`);
+    return text;
+    
   } catch (error) {
     console.error('[PDF] Failed to extract text:', error);
     throw new Error('Falha ao extrair texto do PDF');
+  } finally {
+    // Clean up temp files
+    try {
+      if (tempPdfPath) await unlink(tempPdfPath);
+      if (tempTxtPath) await unlink(tempTxtPath);
+    } catch (cleanupError) {
+      console.warn('[PDF] Failed to clean up temp files:', cleanupError);
+    }
   }
 }
 
@@ -31,39 +70,38 @@ interface ArticleAnalysis {
 }
 
 /**
- * Analyze article content using AI
+ * Analyze article text with AI to extract metadata
  */
 export async function analyzeArticleWithAI(text: string): Promise<ArticleAnalysis> {
-  // Limit text to first 15000 characters to avoid token limits
-  const limitedText = text.substring(0, 15000);
-  
-  const systemPrompt = `Você é um especialista em análise de artigos científicos. Sua tarefa é extrair informações estruturadas de artigos acadêmicos em português ou inglês.
-
-Analise o texto fornecido e extraia:
-1. Título do artigo
-2. Resumo/Abstract (máximo 500 palavras)
-3. Palavras-chave (5-10 palavras)
-4. Área de pesquisa principal
-5. Metodologia utilizada (qualitativa, quantitativa, mista, revisão, experimental, etc.)
-6. Nível acadêmico estimado (graduação, mestrado, doutorado, pós-doutorado)
-
-Responda APENAS com um JSON válido no seguinte formato:
-{
-  "title": "Título do artigo",
-  "abstract": "Resumo do artigo",
-  "keywords": ["palavra1", "palavra2", "palavra3"],
-  "researchArea": "Área de pesquisa",
-  "methodology": "Metodologia",
-  "academicLevel": "masters"
-}
-
-Valores válidos para academicLevel: "undergraduate", "masters", "doctorate", "postdoctorate"`;
-
   try {
+    // Limit text to first 8000 characters to avoid token limits
+    const truncatedText = text.substring(0, 8000);
+    
     const response = await invokeLLM({
       messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: `Analise o seguinte artigo científico:\n\n${limitedText}` },
+        {
+          role: 'system',
+          content: 'Você é um assistente especializado em análise de artigos científicos. Extraia informações estruturadas do texto fornecido e retorne em formato JSON.'
+        },
+        {
+          role: 'user',
+          content: `Analise o seguinte artigo científico e extraia as seguintes informações em formato JSON:
+
+Artigo:
+${truncatedText}
+
+Retorne um JSON com a seguinte estrutura:
+{
+  "title": "título do artigo",
+  "abstract": "resumo do artigo (máximo 300 palavras)",
+  "keywords": ["palavra1", "palavra2", "palavra3"],
+  "researchArea": "área de pesquisa principal",
+  "methodology": "metodologia utilizada",
+  "academicLevel": "undergraduate" | "masters" | "doctorate" | "postdoctorate"
+}
+
+Se alguma informação não estiver clara, faça uma inferência baseada no conteúdo.`
+        }
       ],
       response_format: {
         type: 'json_schema',
@@ -78,33 +116,34 @@ Valores válidos para academicLevel: "undergraduate", "masters", "doctorate", "p
               keywords: {
                 type: 'array',
                 items: { type: 'string' },
-                description: 'Lista de palavras-chave',
+                description: 'Palavras-chave do artigo'
               },
-              researchArea: { type: 'string', description: 'Área de pesquisa principal' },
+              researchArea: { type: 'string', description: 'Área de pesquisa' },
               methodology: { type: 'string', description: 'Metodologia utilizada' },
               academicLevel: {
                 type: 'string',
                 enum: ['undergraduate', 'masters', 'doctorate', 'postdoctorate'],
-                description: 'Nível acadêmico estimado',
-              },
+                description: 'Nível acadêmico do artigo'
+              }
             },
             required: ['title', 'abstract', 'keywords', 'researchArea', 'methodology', 'academicLevel'],
-            additionalProperties: false,
-          },
-        },
-      },
+            additionalProperties: false
+          }
+        }
+      }
     });
 
-    const content = response.choices[0]?.message?.content;
+    const content = response.choices[0].message.content;
     if (!content || typeof content !== 'string') {
-      throw new Error('Resposta vazia da IA');
+      throw new Error('AI returned empty response');
     }
 
-    const analysis: ArticleAnalysis = JSON.parse(content);
+    const analysis = JSON.parse(content) as ArticleAnalysis;
+    console.log('[AI] Article analysis completed:', analysis.title);
     
     return analysis;
   } catch (error) {
-    console.error('[AI Analysis] Failed to analyze article:', error);
+    console.error('[AI] Failed to analyze article:', error);
     throw new Error('Falha ao analisar artigo com IA');
   }
 }
@@ -113,7 +152,7 @@ interface JournalRecommendation {
   journalName: string;
   issn?: string;
   publisher?: string;
-  impactFactor?: string;
+  impactFactor?: number;
   scope?: string;
   submissionUrl?: string;
   matchScore: number;
@@ -126,46 +165,39 @@ interface JournalRecommendation {
 export async function generateJournalRecommendations(
   analysis: ArticleAnalysis
 ): Promise<JournalRecommendation[]> {
-  const systemPrompt = `Você é um especialista em publicações científicas e conhece as principais revistas acadêmicas brasileiras e internacionais.
-
-Sua tarefa é recomendar 5 revistas científicas adequadas para submissão de um artigo, baseado nas características do artigo fornecidas.
-
-Considere:
-- Área de pesquisa e escopo da revista
-- Nível acadêmico do trabalho
-- Metodologia utilizada
-- Palavras-chave e temas
-- Revistas de acesso aberto e pagas
-- Revistas brasileiras e internacionais
-
-Para cada revista, forneça:
-- Nome completo da revista
-- ISSN (se conhecido)
-- Editora/Publisher
-- Fator de impacto aproximado (se conhecido)
-- Escopo da revista
-- URL de submissão (se conhecida)
-- Score de compatibilidade (0-100)
-- Justificativa da recomendação
-
-Responda APENAS com um JSON válido.`;
-
-  const userPrompt = `Recomende 5 revistas científicas para o seguinte artigo:
-
-Título: ${analysis.title}
-Área de Pesquisa: ${analysis.researchArea}
-Palavras-chave: ${analysis.keywords.join(', ')}
-Metodologia: ${analysis.methodology}
-Nível Acadêmico: ${analysis.academicLevel}
-
-Resumo:
-${analysis.abstract.substring(0, 500)}`;
-
   try {
     const response = await invokeLLM({
       messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt },
+        {
+          role: 'system',
+          content: 'Você é um especialista em publicações acadêmicas e conhece bem o cenário de revistas científicas internacionais e brasileiras.'
+        },
+        {
+          role: 'user',
+          content: `Com base na análise do artigo abaixo, recomende 5 revistas científicas adequadas para submissão:
+
+Título: ${analysis.title}
+Área de Pesquisa: ${analysis.researchArea}
+Metodologia: ${analysis.methodology}
+Nível Acadêmico: ${analysis.academicLevel}
+Palavras-chave: ${analysis.keywords.join(', ')}
+
+Retorne um JSON com a seguinte estrutura (array de 5 recomendações):
+[
+  {
+    "journalName": "nome da revista",
+    "issn": "ISSN da revista (se conhecido)",
+    "publisher": "editora",
+    "impactFactor": fator de impacto (número ou null),
+    "scope": "escopo e foco da revista",
+    "submissionUrl": "URL de submissão (se conhecido)",
+    "matchScore": pontuação de compatibilidade de 0 a 100,
+    "reasoning": "justificativa da recomendação"
+  }
+]
+
+Priorize revistas de acesso aberto e com boa reputação na área.`
+        }
       ],
       response_format: {
         type: 'json_schema',
@@ -181,36 +213,37 @@ ${analysis.abstract.substring(0, 500)}`;
                   type: 'object',
                   properties: {
                     journalName: { type: 'string' },
-                    issn: { type: 'string' },
-                    publisher: { type: 'string' },
-                    impactFactor: { type: 'string' },
-                    scope: { type: 'string' },
-                    submissionUrl: { type: 'string' },
-                    matchScore: { type: 'integer', minimum: 0, maximum: 100 },
-                    reasoning: { type: 'string' },
+                    issn: { type: ['string', 'null'] },
+                    publisher: { type: ['string', 'null'] },
+                    impactFactor: { type: ['number', 'null'] },
+                    scope: { type: ['string', 'null'] },
+                    submissionUrl: { type: ['string', 'null'] },
+                    matchScore: { type: 'number' },
+                    reasoning: { type: 'string' }
                   },
                   required: ['journalName', 'matchScore', 'reasoning'],
-                  additionalProperties: false,
-                },
-              },
+                  additionalProperties: false
+                }
+              }
             },
             required: ['recommendations'],
-            additionalProperties: false,
-          },
-        },
-      },
+            additionalProperties: false
+          }
+        }
+      }
     });
 
-    const content = response.choices[0]?.message?.content;
+    const content = response.choices[0].message.content;
     if (!content || typeof content !== 'string') {
-      throw new Error('Resposta vazia da IA');
+      throw new Error('AI returned empty response');
     }
 
-    const result: { recommendations: JournalRecommendation[] } = JSON.parse(content);
+    const result = JSON.parse(content) as { recommendations: JournalRecommendation[] };
+    console.log(`[AI] Generated ${result.recommendations.length} journal recommendations`);
     
     return result.recommendations;
   } catch (error) {
-    console.error('[AI Recommendations] Failed to generate recommendations:', error);
+    console.error('[AI] Failed to generate recommendations:', error);
     throw new Error('Falha ao gerar recomendações de revistas');
   }
 }

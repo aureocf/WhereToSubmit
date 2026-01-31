@@ -160,3 +160,6 @@
 - [x] Adicionar animações e feedback visual
 - [x] Integrar barra de progresso no Dashboard
 - [x] Testar fluxo completo de upload com progresso
+
+## Bug Crítico - Extração de PDF
+- [x] Corrigir problema de extração de texto de PDF - análise não está sendo executada
