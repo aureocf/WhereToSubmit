@@ -78,6 +78,13 @@
       "when": 1769891148864,
       "tag": "0010_curved_hawkeye",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "5",
+      "when": 1769891427107,
+      "tag": "0011_sweet_bishop",
+      "breakpoints": true
     }
   ]
 }

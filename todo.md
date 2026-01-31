@@ -255,3 +255,12 @@
 - [x] Implementar API de cotação de câmbio para converter preços
 - [ ] Atualizar interface para mostrar todos os artigos do usuário
 - [ ] Atualizar tabela de recomendações com novos campos
+
+## Bug Reportado - Upload DOCX
+- [x] Corrigir erro "Data too long for column 'extractedText'" ao enviar DOCX grande
+- [x] Aumentar limite do campo extractedText no banco de dados para LONGTEXT
+
+## Melhorias Solicitadas - Tabela de Recomendações
+- [x] Adicionar coluna Qualis na tabela de recomendações
+- [x] Aumentar quantidade de recomendações para 25-50 revistas (atualmente 10-20)
+- [x] Atualizar prompt da IA para gerar mais recomendações

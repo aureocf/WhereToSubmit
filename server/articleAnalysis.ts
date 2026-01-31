@@ -256,7 +256,7 @@ export async function generateJournalRecommendations(
         },
         {
           role: 'user',
-          content: `Com base na análise do artigo abaixo, recomende entre 10 a 20 revistas científicas adequadas para submissão:
+          content: `Com base na análise do artigo abaixo, recomende entre 25 a 50 revistas científicas adequadas para submissão:
 
 Título: ${analysis.title}
 Área de Pesquisa: ${analysis.researchArea}
@@ -264,7 +264,7 @@ Metodologia: ${analysis.methodology}
 Nível Acadêmico: ${analysis.academicLevel}
 Palavras-chave: ${analysis.keywords.join(', ')}
 
-Retorne um JSON com a seguinte estrutura (array de 10 a 20 recomendações):
+Retorne um JSON com a seguinte estrutura (array de 25 a 50 recomendações):
 [
   {
     "journalName": "nome da revista",
@@ -287,7 +287,9 @@ IMPORTANTE:
 - Priorize revistas de acesso aberto e com boa reputação na área.
 - Inclua tanto revistas internacionais quanto brasileiras quando relevante.
 - Para revistas brasileiras, sempre inclua a classificação Qualis.
-- Retorne entre 10 e 20 recomendações ordenadas por relevância (matchScore).`
+- Retorne entre 25 e 50 recomendações ordenadas por relevância (matchScore).
+- Inclua uma variedade de revistas: alto impacto, médio impacto e acesso aberto.
+- Para revistas brasileiras, SEMPRE inclua a classificação Qualis correta.`
         }
       ],
       response_format: {

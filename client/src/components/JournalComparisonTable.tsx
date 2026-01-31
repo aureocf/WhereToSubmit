@@ -18,6 +18,11 @@ interface JournalRecommendation {
   submissionUrl: string | null;
   matchScore: number | null;
   reasoning: string | null;
+  publicationTime: string | null;
+  qualis: string | null;
+  rejectionRate: number | null;
+  publicationFeeUSD: string | null;
+  publicationFeeBRL: string | null;
 }
 
 interface JournalComparisonTableProps {
@@ -195,7 +200,11 @@ export function JournalComparisonTable({ recommendations, articleTitle = "Artigo
               <TableHead className="w-[40px]"></TableHead>
               <TableHead>Revista</TableHead>
               <TableHead>Editora</TableHead>
+              <TableHead className="text-center">Qualis</TableHead>
               <TableHead className="text-center">Impact Factor</TableHead>
+              <TableHead className="text-center">Tempo Publicação</TableHead>
+              <TableHead className="text-center">Taxa Rejeição</TableHead>
+              <TableHead className="text-center">Preço (R$)</TableHead>
               <TableHead className="text-center">Match Score</TableHead>
               <TableHead className="text-right">Ações</TableHead>
             </TableRow>
@@ -203,7 +212,7 @@ export function JournalComparisonTable({ recommendations, articleTitle = "Artigo
           <TableBody>
             {filteredRecommendations.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-gray-500 py-8">
+                <TableCell colSpan={10} className="text-center text-gray-500 py-8">
                   Nenhuma revista encontrada com os filtros aplicados.
                 </TableCell>
               </TableRow>
@@ -234,11 +243,46 @@ export function JournalComparisonTable({ recommendations, articleTitle = "Artigo
                     </span>
                   </TableCell>
                   <TableCell className="text-center">
+                    {rec.qualis ? (
+                      <Badge 
+                        variant="secondary"
+                        className={
+                          rec.qualis.startsWith('A') 
+                            ? 'bg-green-100 text-green-800' 
+                            : rec.qualis.startsWith('B')
+                            ? 'bg-blue-100 text-blue-800'
+                            : 'bg-gray-100 text-gray-800'
+                        }
+                      >
+                        {rec.qualis}
+                      </Badge>
+                    ) : (
+                      <span className="text-gray-400">—</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-center">
                     {rec.impactFactor ? (
                       <Badge variant="secondary">{rec.impactFactor}</Badge>
                     ) : (
                       <span className="text-gray-400">—</span>
                     )}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    <span className="text-sm text-gray-600">
+                      {rec.publicationTime || "—"}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {rec.rejectionRate !== null ? (
+                      <span className="text-sm text-gray-600">{rec.rejectionRate}%</span>
+                    ) : (
+                      <span className="text-gray-400">—</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    <span className="text-sm text-gray-600">
+                      {rec.publicationFeeBRL || "—"}
+                    </span>
                   </TableCell>
                   <TableCell className="text-center">
                     {rec.matchScore !== null ? (
