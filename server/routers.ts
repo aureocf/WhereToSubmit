@@ -3,11 +3,11 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
-import { createUser, getUserByEmail, getLatestArticle, createArticle } from "./db";
+import { createUser, getUserByEmail, getLatestArticle, createArticle, setPasswordResetToken, getUserByResetToken, resetUserPassword } from "./db";
 import { sendToGoogleSheets, formatGender, formatAcademicLevel } from "./googleSheets";
 import { storagePut } from "./storage";
 import { nanoid } from "nanoid";
-import { sendWelcomeEmail, notifyUserRegistration } from "./email";
+import { sendWelcomeEmail, notifyUserRegistration, sendPasswordResetEmail, sendPasswordResetConfirmationEmail } from "./email";
 import { TRPCError } from "@trpc/server";
 
 // Password hashing utilities
@@ -156,6 +156,96 @@ export const appRouter = router({
             email: user.email,
             name: user.fullName || user.name,
           },
+        };
+      }),
+    requestPasswordReset: publicProcedure
+      .input(
+        z.object({
+          email: z.string().email("Email inválido"),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const user = await getUserByEmail(input.email);
+        
+        // Always return success even if user doesn't exist (security best practice)
+        if (!user) {
+          return {
+            success: true,
+            message: "Se o email existir em nossa base, você receberá um link de recuperação.",
+          };
+        }
+
+        // Generate reset token
+        const resetToken = nanoid(32);
+        const resetTokenExpiry = new Date();
+        resetTokenExpiry.setHours(resetTokenExpiry.getHours() + 1); // 1 hour
+
+        // Save token to database
+        await setPasswordResetToken(input.email, resetToken, resetTokenExpiry);
+
+        // Send reset email
+        const protocol = process.env.NODE_ENV === 'production' ? 'https' : 'http';
+        const host = process.env.VITE_APP_URL || 'localhost:3000';
+        const baseUrl = `${protocol}://${host}`;
+        
+        const emailSent = await sendPasswordResetEmail(
+          input.email,
+          user.fullName || user.name || 'Usuário',
+          resetToken,
+          baseUrl
+        );
+
+        if (!emailSent) {
+          console.warn("[Password Reset] Failed to send reset email");
+        }
+
+        return {
+          success: true,
+          message: "Se o email existir em nossa base, você receberá um link de recuperação.",
+        };
+      }),
+    resetPassword: publicProcedure
+      .input(
+        z.object({
+          token: z.string(),
+          newPassword: z.string()
+            .min(8, "Use no mínimo 8 caracteres com letras e números")
+            .regex(/[a-zA-Z]/, "Senha deve conter letras")
+            .regex(/[0-9]/, "Senha deve conter números"),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const user = await getUserByResetToken(input.token);
+        
+        if (!user) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Token de recuperação inválido ou expirado.",
+          });
+        }
+
+        // Check if token is expired
+        if (user.resetPasswordTokenExpiry && new Date() > user.resetPasswordTokenExpiry) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Token de recuperação expirado. Solicite um novo link.",
+          });
+        }
+
+        // Hash new password
+        const hashedPassword = await hashPassword(input.newPassword);
+
+        // Update password and clear reset token
+        await resetUserPassword(user.id, hashedPassword);
+
+        // Send confirmation email
+        if (user.email && user.fullName) {
+          await sendPasswordResetConfirmationEmail(user.email, user.fullName);
+        }
+
+        return {
+          success: true,
+          message: "✅ Senha redefinida com sucesso! Você já pode fazer login.",
         };
       }),
   }),

@@ -33,6 +33,8 @@ export const users = mysqlTable("users", {
   emailVerified: timestamp("emailVerified"),
   verificationToken: varchar("verificationToken", { length: 64 }),
   verificationTokenExpiry: timestamp("verificationTokenExpiry"),
+  resetPasswordToken: varchar("resetPasswordToken", { length: 64 }),
+  resetPasswordTokenExpiry: timestamp("resetPasswordTokenExpiry"),
   
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),

@@ -59,3 +59,14 @@
 
 ## Bugs Reportados
 - [x] Simplificar fluxo: remover confirmação por email e apenas enviar notificação de boas-vindas
+
+## Recuperação de Senha
+- [x] Adicionar campos de token de reset no banco de dados
+- [x] Instalar e configurar biblioteca Resend
+- [x] Implementar função de envio de email de recuperação
+- [x] Criar procedimento tRPC para solicitar reset de senha
+- [x] Criar procedimento tRPC para redefinir senha com token
+- [x] Criar página "Esqueci minha senha"
+- [x] Criar página de redefinição de senha
+- [x] Adicionar link "Esqueci minha senha" no formulário de login
+- [x] Testar fluxo completo de recuperação de senha

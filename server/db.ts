@@ -196,3 +196,80 @@ export async function verifyUserEmail(userId: number) {
     })
     .where(eq(users.id, userId));
 }
+
+/**
+ * Set password reset token for user
+ */
+export async function setPasswordResetToken(
+  email: string,
+  token: string,
+  expiry: Date
+): Promise<boolean> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot set reset token: database not available");
+    return false;
+  }
+
+  try {
+    await db
+      .update(users)
+      .set({
+        resetPasswordToken: token,
+        resetPasswordTokenExpiry: expiry,
+      })
+      .where(eq(users.email, email));
+    return true;
+  } catch (error) {
+    console.error("[Database] Failed to set reset token:", error);
+    return false;
+  }
+}
+
+/**
+ * Get user by password reset token
+ */
+export async function getUserByResetToken(token: string) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get user: database not available");
+    return undefined;
+  }
+
+  const result = await db
+    .select()
+    .from(users)
+    .where(eq(users.resetPasswordToken, token))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : undefined;
+}
+
+/**
+ * Reset user password and clear reset token
+ */
+export async function resetUserPassword(
+  userId: number,
+  newPasswordHash: string
+): Promise<boolean> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot reset password: database not available");
+    return false;
+  }
+
+  try {
+    await db
+      .update(users)
+      .set({
+        password: newPasswordHash,
+        resetPasswordToken: null,
+        resetPasswordTokenExpiry: null,
+      })
+      .where(eq(users.id, userId));
+    return true;
+  } catch (error) {
+    console.error("[Database] Failed to reset password:", error);
+    return false;
+  }
+}

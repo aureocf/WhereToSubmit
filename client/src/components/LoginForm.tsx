@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -75,6 +76,16 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         {errors.password && (
           <p className="text-sm text-red-500">{errors.password.message}</p>
         )}
+      </div>
+
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => useLocation()[1]("/esqueci-senha")}
+          className="text-sm text-blue-600 hover:underline"
+        >
+          Esqueceu sua senha?
+        </button>
       </div>
 
       <Button type="submit" className="w-full" disabled={isSubmitting}>
