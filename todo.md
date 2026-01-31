@@ -296,3 +296,9 @@
 ## Mudança - Excluir Revistas Qualis C
 - [x] Remover revistas Qualis C das recomendações para todos os níveis acadêmicos
 - [x] Atualizar prompt da IA para nunca sugerir revistas classificadas como C
+
+## Bug - Erro ao Analisar PDF de 8MB
+- [x] Investigar logs para identificar causa do erro
+- [x] Adicionar truncamento inteligente de texto (limite 50.000 caracteres)
+- [x] Melhorar mensagens de erro para serem mais específicas
+- [x] Adicionar logs detalhados para debug

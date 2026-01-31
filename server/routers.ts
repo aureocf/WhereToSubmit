@@ -453,6 +453,13 @@ export const appRouter = router({
             text = await extractTextFromArticle(signedUrl, article.mimeType);
           }
 
+          // Truncate text if too long (to avoid token limits)
+          const MAX_CHARS = 50000; // ~12,500 tokens (safe limit for analysis)
+          if (text.length > MAX_CHARS) {
+            console.log(`[Article Analysis] Text too long (${text.length} chars), truncating to ${MAX_CHARS}`);
+            text = text.substring(0, MAX_CHARS) + '\n\n[... texto truncado para análise ...]';
+          }
+          
           // Update status: analyzing
           await updateArticleStatus(input.articleId, 'analyzing');
           
@@ -523,6 +530,19 @@ export const appRouter = router({
         } catch (error) {
           console.error('[Article Analysis] Error:', error);
           
+          // Provide more specific error messages
+          let errorMessage = "Falha ao analisar artigo. Tente novamente.";
+          if (error instanceof Error) {
+            console.error('[Article Analysis] Error details:', error.message, error.stack);
+            if (error.message.includes('token') || error.message.includes('length')) {
+              errorMessage = "Arquivo muito grande. Tente um PDF menor ou com menos páginas.";
+            } else if (error.message.includes('timeout')) {
+              errorMessage = "Análise demorou muito tempo. Tente novamente ou use um arquivo menor.";
+            } else if (error.message.includes('extract')) {
+              errorMessage = "Não foi possível extrair texto do PDF. Verifique se o arquivo não está corrompido.";
+            }
+          }
+          
           // Update status: error
           await updateArticleStatus(
             input.articleId, 
@@ -532,7 +552,7 @@ export const appRouter = router({
           
           throw new TRPCError({
             code: "INTERNAL_SERVER_ERROR",
-            message: "Falha ao analisar artigo. Tente novamente.",
+            message: errorMessage,
           });
         }
       }),
