@@ -56,11 +56,16 @@ export type InsertUser = typeof users.$inferInsert;
 export const articles = mysqlTable("articles", {
   id: int("id").autoincrement().primaryKey(),
   userId: int("userId").notNull(),
-  fileName: text("fileName").notNull(),
-  fileKey: text("fileKey").notNull(),
-  fileUrl: text("fileUrl").notNull(),
-  fileSize: int("fileSize").notNull(),
-  mimeType: varchar("mimeType", { length: 100 }).notNull(),
+  
+  // File fields (optional - user can paste text instead of uploading file)
+  fileName: text("fileName"),
+  fileKey: text("fileKey"),
+  fileUrl: text("fileUrl"),
+  fileSize: int("fileSize"),
+  mimeType: varchar("mimeType", { length: 100 }),
+  
+  // Submission metadata
+  submissionType: mysqlEnum("submissionType", ["file", "text"]).notNull().default("file"),
   uploadedAt: timestamp("uploadedAt").defaultNow().notNull(),
   
   // AI Analysis fields

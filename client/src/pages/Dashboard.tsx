@@ -147,7 +147,7 @@ export default function Dashboard() {
     try {
       generatePDFReport(
         {
-          title: latestArticle.title || latestArticle.fileName,
+          title: latestArticle.title || latestArticle.fileName || "Artigo sem título",
           abstract: latestArticle.abstract || "",
           researchArea: latestArticle.researchArea || "",
           methodology: latestArticle.methodology || "",

@@ -329,3 +329,12 @@
 - [x] Descoberta: Nenhum log aparece no servidor (timeout no frontend)
 - [x] Adicionar log no início do procedimento de análise
 - [x] Aumentar timeout do tRPC de padrão para 5 minutos
+
+## Nova Funcionalidade - Análise por Texto Colado
+- [x] Atualizar schema do banco para tornar campos de arquivo opcionais
+- [x] Adicionar campo submissionType (file | text) no schema
+- [x] Criar interface com tabs: "Upload de Arquivo" vs "Colar Texto"
+- [x] Adicionar textarea para título, abstract e palavras-chave
+- [x] Implementar procedimento submitText que aceita texto direto
+- [x] Corrigir erros de TypeScript com campos opcionais
+- [ ] Testar fluxo completo de análise por texto

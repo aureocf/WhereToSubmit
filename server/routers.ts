@@ -391,6 +391,44 @@ export const appRouter = router({
           });
         }
       }),
+    
+    submitText: protectedProcedure
+      .input(
+        z.object({
+          text: z.string().min(100, "O texto deve ter pelo menos 100 caracteres"),
+        })
+      )
+      .mutation(async ({ input, ctx }) => {
+        try {
+          console.log("[Article Text Submit] Starting text submission for user", ctx.user.id);
+          console.log("[Article Text Submit] Text length:", input.text.length, "characters");
+
+          // Save to database without file
+          await createArticle({
+            userId: ctx.user.id,
+            fileName: null,
+            fileKey: null,
+            fileUrl: null,
+            fileSize: null,
+            mimeType: null,
+            extractedText: input.text,
+            submissionType: "text",
+          });
+          console.log("[Article Text Submit] Database save successful");
+
+          return {
+            success: true,
+            message: "✅ Texto recebido com sucesso. Clique em 'Analisar artigo' para continuar.",
+          };
+        } catch (error) {
+          console.error("[Article Text Submit] Error:", error);
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Falha ao enviar texto. Tente novamente.",
+          });
+        }
+      }),
+    
     getLatest: protectedProcedure.query(async ({ ctx }) => {
       const article = await getLatestArticle(ctx.user.id);
       return article;
@@ -454,11 +492,17 @@ export const appRouter = router({
             await updateArticleStatus(input.articleId, 'extracting');
             
             // Get signed URL for file access
+            if (!article.fileKey) {
+              throw new Error('Artigo não possui arquivo associado');
+            }
             console.log("[Article Analysis] Getting signed URL for:", article.fileKey);
             const { url: signedUrl } = await storageGet(article.fileKey);
             console.log("[Article Analysis] Signed URL obtained");
             
             // Extract text from article (PDF or DOCX)
+            if (!article.mimeType) {
+              throw new Error('Tipo de arquivo não especificado');
+            }
             text = await extractTextFromArticle(signedUrl, article.mimeType);
           }
 
@@ -638,6 +682,12 @@ export const appRouter = router({
         }
 
         // Get signed URL
+        if (!article.fileKey) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Artigo não possui arquivo associado.",
+          });
+        }
         const { url } = await storageGet(article.fileKey);
         
         return {

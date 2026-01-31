@@ -1,8 +1,11 @@
 import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { Loader2, Upload, FileText } from "lucide-react";
+import { Loader2, Upload, FileText, Type } from "lucide-react";
 
 interface ArticleUploadProps {
   onSuccess?: () => void;
@@ -11,6 +14,7 @@ interface ArticleUploadProps {
 export function ArticleUpload({ onSuccess }: ArticleUploadProps = {}) {
   const [isUploading, setIsUploading] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [textContent, setTextContent] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const uploadMutation = trpc.articles.upload.useMutation({
@@ -20,6 +24,20 @@ export function ArticleUpload({ onSuccess }: ArticleUploadProps = {}) {
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
+      onSuccess?.();
+    },
+    onError: (error) => {
+      toast.error(error.message || "❌ Algo deu errado. Tente novamente.");
+    },
+    onSettled: () => {
+      setIsUploading(false);
+    },
+  });
+
+  const submitTextMutation = trpc.articles.submitText.useMutation({
+    onSuccess: (data) => {
+      toast.success(data.message);
+      setTextContent("");
       onSuccess?.();
     },
     onError: (error) => {
@@ -48,20 +66,19 @@ export function ArticleUpload({ onSuccess }: ArticleUploadProps = {}) {
     const maxSize = 10 * 1024 * 1024; // 10MB
     if (file.size > maxSize) {
       const fileSizeMB = (file.size / 1024 / 1024).toFixed(2);
-      toast.error(`❌ Arquivo muito grande! Tamanho: ${fileSizeMB}MB. Máximo permitido: 10MB.`);
+      toast.error(`❌ Arquivo muito grande (${fileSizeMB}MB). O tamanho máximo é 10MB.`);
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
       return;
     }
 
-    toast.success("✅ Arquivo válido! Pronto para enviar.");
     setSelectedFile(file);
   };
 
-  const handleUpload = async () => {
+  const handleFileUpload = async () => {
     if (!selectedFile) {
-      toast.error("Selecione um arquivo primeiro.");
+      toast.error("❌ Selecione um arquivo primeiro.");
       return;
     }
 
@@ -71,91 +88,145 @@ export function ArticleUpload({ onSuccess }: ArticleUploadProps = {}) {
     const reader = new FileReader();
     reader.onload = () => {
       const base64 = reader.result as string;
-      const base64Data = base64.split(",")[1]; // Remove data:mime;base64, prefix
-
       uploadMutation.mutate({
         fileName: selectedFile.name,
-        fileData: base64Data,
-        mimeType: selectedFile.type,
+        fileData: base64,
         fileSize: selectedFile.size,
+        mimeType: selectedFile.type,
       });
     };
     reader.onerror = () => {
-      toast.error("Erro ao ler o arquivo.");
+      toast.error("❌ Erro ao ler o arquivo.");
       setIsUploading(false);
     };
     reader.readAsDataURL(selectedFile);
   };
 
+  const handleTextSubmit = async () => {
+    if (!textContent.trim()) {
+      toast.error("❌ Digite o conteúdo do artigo.");
+      return;
+    }
+
+    if (textContent.length < 100) {
+      toast.error("❌ O texto é muito curto. Digite pelo menos título, abstract e palavras-chave.");
+      return;
+    }
+
+    setIsUploading(true);
+    submitTextMutation.mutate({
+      text: textContent.trim(),
+    });
+  };
+
   return (
-    <div className="space-y-4">
-      <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept=".pdf,.docx"
-          onChange={handleFileChange}
-          className="hidden"
-          id="file-upload"
-        />
-        <label htmlFor="file-upload" className="cursor-pointer">
-          <div className="flex flex-col items-center space-y-2">
-            <Upload className="h-12 w-12 text-gray-400" />
-            <div className="text-sm text-gray-600">
-              <span className="font-semibold text-blue-600 hover:underline">
-                Clique para selecionar
-              </span>{" "}
-              ou arraste um arquivo
-            </div>
-            <p className="text-xs text-gray-500">PDF ou DOCX (máximo 10MB)</p>
-          </div>
-        </label>
-      </div>
+    <div className="w-full max-w-2xl mx-auto">
+      <Tabs defaultValue="file" className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="file" className="flex items-center gap-2">
+            <Upload className="h-4 w-4" />
+            Upload de Arquivo
+          </TabsTrigger>
+          <TabsTrigger value="text" className="flex items-center gap-2">
+            <Type className="h-4 w-4" />
+            Colar Texto
+          </TabsTrigger>
+        </TabsList>
 
-      {selectedFile && (
-        <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-          <div className="flex items-center space-x-3">
-            <FileText className="h-8 w-8 text-blue-600" />
-            <div>
-              <p className="text-sm font-medium">{selectedFile.name}</p>
-              <p className="text-xs text-gray-500">
-                {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
-              </p>
-            </div>
+        <TabsContent value="file" className="space-y-4">
+          <div className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-primary/50 transition-colors">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".pdf,.docx"
+              onChange={handleFileChange}
+              className="hidden"
+              id="file-upload"
+            />
+            <label
+              htmlFor="file-upload"
+              className="cursor-pointer flex flex-col items-center gap-3"
+            >
+              <div className="p-4 rounded-full bg-primary/10">
+                <FileText className="h-8 w-8 text-primary" />
+              </div>
+              <div>
+                <p className="text-lg font-medium">
+                  {selectedFile ? selectedFile.name : "Clique para selecionar um arquivo"}
+                </p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  PDF ou DOCX (máx. 10MB)
+                </p>
+              </div>
+            </label>
           </div>
+
+          {selectedFile && (
+            <Button
+              onClick={handleFileUpload}
+              disabled={isUploading}
+              className="w-full"
+              size="lg"
+            >
+              {isUploading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Enviando...
+                </>
+              ) : (
+                <>
+                  <Upload className="mr-2 h-4 w-4" />
+                  Enviar Arquivo
+                </>
+              )}
+            </Button>
+          )}
+        </TabsContent>
+
+        <TabsContent value="text" className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="article-text">
+              Conteúdo do Artigo
+            </Label>
+            <Textarea
+              id="article-text"
+              placeholder="Cole aqui o título, abstract, palavras-chave e/ou metodologia do seu artigo...
+
+Exemplo:
+Título: Aplicação de Machine Learning na Detecção de Fraudes Bancárias
+
+Abstract: Este estudo investiga o uso de algoritmos de machine learning para detecção de fraudes em transações bancárias...
+
+Palavras-chave: machine learning, detecção de fraudes, segurança bancária, inteligência artificial"
+              value={textContent}
+              onChange={(e) => setTextContent(e.target.value)}
+              className="min-h-[300px] font-mono text-sm"
+            />
+            <p className="text-sm text-muted-foreground">
+              {textContent.length} caracteres • Mínimo 100 caracteres
+            </p>
+          </div>
+
           <Button
-            onClick={() => {
-              setSelectedFile(null);
-              if (fileInputRef.current) {
-                fileInputRef.current.value = "";
-              }
-            }}
-            variant="ghost"
-            size="sm"
+            onClick={handleTextSubmit}
+            disabled={isUploading || textContent.length < 100}
+            className="w-full"
+            size="lg"
           >
-            Remover
+            {isUploading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Enviando...
+              </>
+            ) : (
+              <>
+                <Type className="mr-2 h-4 w-4" />
+                Enviar Texto
+              </>
+            )}
           </Button>
-        </div>
-      )}
-
-      <Button
-        onClick={handleUpload}
-        disabled={!selectedFile || isUploading}
-        className="w-full"
-      >
-        {isUploading ? (
-          <>
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Enviando...
-          </>
-        ) : (
-          "Enviar artigo"
-        )}
-      </Button>
-
-      <p className="text-sm text-gray-600 text-center">
-        Envie seu artigo científico. Ele será analisado para sugerir revistas científicas adequadas.
-      </p>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
