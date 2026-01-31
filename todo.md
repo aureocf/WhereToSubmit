@@ -281,3 +281,14 @@
 ## Bug - Botão Analisar Novo Artigo
 - [x] Corrigir botão "Analisar Novo Artigo" que não abre formulário de upload após confirmação
 - [x] Implementar estado para controlar exibição do artigo atual vs formulário de upload
+
+## Bug - Campos Faltando no PDF
+- [x] Verificar se campos Qualis, Taxa de Rejeição, Tempo de Publicação e Preço aparecem no PDF
+- [x] Código do PDF já está correto - precisa apenas de nova análise com prompt atualizado
+
+## Melhoria - Recomendações por Nível Acadêmico
+- [x] Ajustar prompt da IA para considerar nível acadêmico ao recomendar revistas
+- [x] Graduação: incluir mais B3, B4, C (mais acessíveis)
+- [x] Mestrado: foco em B1, B2, B3 com algumas A3, A4
+- [x] Doutorado: priorizar A1, A2, A3 com algumas B1
+- [x] Pós-Doutorado: foco em A1, A2 (alto impacto)
