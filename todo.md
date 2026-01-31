@@ -56,3 +56,6 @@
 - [x] Atualizar fluxo de cadastro para enviar email
 - [x] Bloquear login de usuários não verificados
 - [x] Testar envio e confirmação de email
+
+## Bugs Reportados
+- [x] Simplificar fluxo: remover confirmação por email e apenas enviar notificação de boas-vindas

@@ -7,7 +7,7 @@ import { createUser, getUserByEmail, getLatestArticle, createArticle } from "./d
 import { sendToGoogleSheets, formatGender, formatAcademicLevel } from "./googleSheets";
 import { storagePut } from "./storage";
 import { nanoid } from "nanoid";
-import { sendVerificationEmail, sendWelcomeEmail } from "./email";
+import { sendWelcomeEmail, notifyUserRegistration } from "./email";
 import { TRPCError } from "@trpc/server";
 
 // Password hashing utilities
@@ -75,11 +75,6 @@ export const appRouter = router({
         // Hash password
         const hashedPassword = await hashPassword(input.password);
 
-        // Generate verification token
-        const verificationToken = nanoid(32);
-        const verificationTokenExpiry = new Date();
-        verificationTokenExpiry.setHours(verificationTokenExpiry.getHours() + 24); // 24 hours
-
         // Create user with unique openId
         const openId = `local_${nanoid()}`;
         await createUser({
@@ -96,8 +91,7 @@ export const appRouter = router({
           password: hashedPassword,
           termsAccepted: new Date(),
           loginMethod: "local",
-          verificationToken,
-          verificationTokenExpiry,
+          emailVerified: new Date(), // Auto-verify since we're not using email confirmation
         });
 
         // Send to Google Sheets
@@ -118,24 +112,12 @@ export const appRouter = router({
           console.warn("[Registration] Failed to send data to Google Sheets");
         }
 
-        // Send verification email
-        const protocol = process.env.NODE_ENV === 'production' ? 'https' : 'http';
-        const host = process.env.VITE_APP_URL || 'localhost:3000';
-        const baseUrl = `${protocol}://${host}`;
-        const emailSent = await sendVerificationEmail(
-          input.email,
-          input.fullName,
-          verificationToken,
-          baseUrl
-        );
-
-        if (!emailSent) {
-          console.warn("[Registration] Failed to send verification email");
-        }
+        // Notify user about successful registration
+        await notifyUserRegistration(input.email, input.fullName);
 
         return {
           success: true,
-          message: "✅ Cadastro realizado! Verifique seu email para confirmar sua conta.",
+          message: "✅ Cadastro realizado com sucesso! Você já pode fazer login.",
         };
       }),
     login: publicProcedure
@@ -163,13 +145,7 @@ export const appRouter = router({
           });
         }
 
-        // Check if email is verified
-        if (!user.emailVerified) {
-          throw new TRPCError({
-            code: "FORBIDDEN",
-            message: "Por favor, verifique seu email antes de fazer login. Verifique sua caixa de entrada.",
-          });
-        }
+        // Email verification removed - users can login immediately after registration
 
         // Create session - simplified version
         // In production, use proper JWT tokens
@@ -184,45 +160,7 @@ export const appRouter = router({
       }),
   }),
 
-  verifyEmail: publicProcedure
-    .input(
-      z.object({
-        token: z.string(),
-      })
-    )
-    .mutation(async ({ input }) => {
-      const { getUserByVerificationToken, verifyUserEmail } = await import("./db");
-      
-      const user = await getUserByVerificationToken(input.token);
-      
-      if (!user) {
-        throw new TRPCError({
-          code: "NOT_FOUND",
-          message: "Token de verificação inválido ou expirado.",
-        });
-      }
-      
-      // Check if token is expired
-      if (user.verificationTokenExpiry && new Date() > user.verificationTokenExpiry) {
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message: "Token de verificação expirado. Solicite um novo email de confirmação.",
-        });
-      }
-      
-      // Verify email
-      await verifyUserEmail(user.id);
-      
-      // Send welcome email
-      if (user.email && user.fullName) {
-        await sendWelcomeEmail(user.email, user.fullName);
-      }
-      
-      return {
-        success: true,
-        message: "✅ Email verificado com sucesso! Você já pode fazer login.",
-      };
-    }),
+
 
   articles: router({
     upload: protectedProcedure

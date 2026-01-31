@@ -1,86 +1,34 @@
-import { useEffect, useState } from "react";
-import { useLocation, useSearch } from "wouter";
-import { trpc } from "@/lib/trpc";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, CheckCircle, XCircle } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 
+/**
+ * Email verification page - simplified version
+ * Since we removed email verification, this page just shows a success message
+ */
 export default function VerifyEmail() {
   const [, setLocation] = useLocation();
-  const searchParams = useSearch();
-  const token = new URLSearchParams(searchParams).get("token");
-  
-  const [verificationStatus, setVerificationStatus] = useState<"loading" | "success" | "error">("loading");
-  const [message, setMessage] = useState("");
-
-  const verifyMutation = trpc.verifyEmail.useMutation({
-    onSuccess: (data) => {
-      setVerificationStatus("success");
-      setMessage(data.message);
-    },
-    onError: (error) => {
-      setVerificationStatus("error");
-      setMessage(error.message);
-    },
-  });
-
-  useEffect(() => {
-    if (token) {
-      verifyMutation.mutate({ token });
-    } else {
-      setVerificationStatus("error");
-      setMessage("Token de verificação não encontrado.");
-    }
-  }, [token]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center p-4">
-      <Card className="max-w-md w-full">
-        <CardHeader className="text-center">
-          <div className="flex justify-center mb-4">
-            {verificationStatus === "loading" && (
-              <Loader2 className="h-16 w-16 text-blue-600 animate-spin" />
-            )}
-            {verificationStatus === "success" && (
-              <CheckCircle className="h-16 w-16 text-green-600" />
-            )}
-            {verificationStatus === "error" && (
-              <XCircle className="h-16 w-16 text-red-600" />
-            )}
-          </div>
-          <CardTitle className="text-2xl">
-            {verificationStatus === "loading" && "Verificando email..."}
-            {verificationStatus === "success" && "Email Verificado!"}
-            {verificationStatus === "error" && "Erro na Verificação"}
-          </CardTitle>
-          <CardDescription>
-            {message || "Aguarde enquanto verificamos seu email."}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {verificationStatus === "success" && (
-            <div className="space-y-4">
-              <p className="text-sm text-gray-600 text-center">
-                Seu email foi confirmado com sucesso! Agora você pode fazer login e começar a usar o WhereToSubmit.
-              </p>
-              <Button onClick={() => setLocation("/")} className="w-full">
-                Ir para Login
-              </Button>
-            </div>
-          )}
-          
-          {verificationStatus === "error" && (
-            <div className="space-y-4">
-              <p className="text-sm text-gray-600 text-center">
-                Não foi possível verificar seu email. O link pode ter expirado ou ser inválido.
-              </p>
-              <Button onClick={() => setLocation("/")} variant="outline" className="w-full">
-                Voltar para Início
-              </Button>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50 p-4">
+      <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-8 text-center">
+        <div className="mb-6">
+          <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto mb-4" />
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">
+            Cadastro Realizado!
+          </h1>
+          <p className="text-gray-600">
+            Seu cadastro foi realizado com sucesso. Você já pode fazer login e começar a enviar seus artigos científicos.
+          </p>
+        </div>
+
+        <Button
+          onClick={() => setLocation("/")}
+          className="w-full"
+        >
+          Ir para Login
+        </Button>
+      </div>
     </div>
   );
 }
