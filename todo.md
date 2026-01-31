@@ -292,3 +292,7 @@
 - [x] Mestrado: foco em B1, B2, B3 com algumas A3, A4
 - [x] Doutorado: priorizar A1, A2, A3 com algumas B1
 - [x] Pós-Doutorado: foco em A1, A2 (alto impacto)
+
+## Mudança - Excluir Revistas Qualis C
+- [x] Remover revistas Qualis C das recomendações para todos os níveis acadêmicos
+- [x] Atualizar prompt da IA para nunca sugerir revistas classificadas como C

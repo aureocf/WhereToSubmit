@@ -293,10 +293,12 @@ IMPORTANTE:
 - TAXAS DE REJEIÇÃO REALISTAS: Nature/Science (90-95%), revistas Q1 (75-85%), Q2 (60-75%), Q3 (45-60%), Q4 (30-50%). Seja conservador e realista.
 
 ADEQUAÇÃO POR NÍVEL ACADÊM ICO:
-- GRADUAÇÃO (undergraduate): Priorize revistas B3, B4 e C (mais acessíveis para iniciantes). Inclua algumas B1/B2 como desafio. Evite A1/A2 (muito competitivas). Foque em revistas com taxas de rejeição menores (30-50%) e tempos de publicação mais rápidos.
-- MESTRADO (masters): Foco principal em B1, B2, B3. Inclua algumas A3, A4 como opções ambiciosas. Poucas B4/C. Taxas de rejeição moderadas (40-65%).
-- DOUTORADO (doctorate): Priorize A1, A2, A3 (alto impacto). Inclua algumas B1 como alternativas seguras. Evite B3/B4/C. Aceite taxas de rejeição mais altas (60-85%).
-- PÓS-DOUTORADO (postdoctorate): Foco exclusivo em A1 e A2 (máximo impacto). Apenas revistas top-tier e de alto prestígio internacional. Taxas de rejeição altas (75-95%) são aceitáveis.`
+- GRADUAÇÃO (undergraduate): Priorize revistas B3 e B4 (mais acessíveis para iniciantes). Inclua algumas B1/B2 como desafio. Evite A1/A2 (muito competitivas). Foque em revistas com taxas de rejeição menores (30-50%) e tempos de publicação mais rápidos.
+- MESTRADO (masters): Foco principal em B1, B2, B3. Inclua algumas A3, A4 como opções ambiciosas. Poucas B4. Taxas de rejeição moderadas (40-65%).
+- DOUTORADO (doctorate): Priorize A1, A2, A3 (alto impacto). Inclua algumas B1 como alternativas seguras. Evite B3/B4. Aceite taxas de rejeição mais altas (60-85%).
+- PÓS-DOUTORADO (postdoctorate): Foco exclusivo em A1 e A2 (máximo impacto). Apenas revistas top-tier e de alto prestígio internacional. Taxas de rejeição altas (75-95%) são aceitáveis.
+
+IMPORTANTE: NUNCA recomende revistas classificadas como Qualis C. Apenas A1, A2, A3, A4, B1, B2, B3, B4 ou N/A (para revistas internacionais sem classificação Qualis).`
         }
       ],
       response_format: {
