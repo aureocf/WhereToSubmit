@@ -45,7 +45,10 @@ export default function Home() {
             <h2 className="text-5xl font-bold text-gray-900 leading-tight">
               Encontre a revista científica ideal para seu artigo
             </h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+            <p className="text-sm text-gray-500 italic mt-2">
+              feito pelo Dr. Aureo do Carmo Filho
+            </p>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto mt-4">
               Plataforma gratuita para pesquisadores e estudantes enviarem artigos científicos e receberem recomendações personalizadas de revistas acadêmicas.
             </p>
           </div>

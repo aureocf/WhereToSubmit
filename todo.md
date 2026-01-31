@@ -135,3 +135,14 @@
 - [x] Adicionar dicas específicas do que falta na senha
 - [x] Implementar botão mostrar/ocultar senha com ícone de olho
 - [x] Adicionar botão em ambos os campos de senha (senha e confirmação)\u00e7\u00e3o)
+
+## Limpeza de Dados
+- [x] Limpar todos os registros de usuários do banco de dados
+- [x] Limpar todos os registros de artigos do banco de dados
+- [x] Limpar todas as recomendações de revistas do banco de dados
+
+## Melhorias Solicitadas
+- [x] Adicionar crédito "feito pelo Dr. Aureo do Carmo Filho" abaixo do título
+- [x] Corrigir título SEO (30-60 caracteres)
+- [x] Adicionar meta descrição (50-160 caracteres)
+- [x] Adicionar palavras-chave para SEO
