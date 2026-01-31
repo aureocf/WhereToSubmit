@@ -324,4 +324,8 @@
 - [x] Adicionar logs detalhados em cada etapa da extração
 - [x] Melhorar tratamento de erros com mensagens específicas
 - [x] Verificar existência do arquivo de saída antes de ler
-- [ ] Testar com PDF de 534KB e verificar logs
+- [x] Descoberta: Erro específico de PDFs (DOCX funciona)
+- [x] Descoberta: Upload funciona, erro ocorre na análise
+- [x] Descoberta: Nenhum log aparece no servidor (timeout no frontend)
+- [x] Adicionar log no início do procedimento de análise
+- [x] Aumentar timeout do tRPC de padrão para 5 minutos

@@ -432,6 +432,15 @@ export const appRouter = router({
           });
         }
 
+        console.log("[Article Analysis] Starting analysis for article:", input.articleId);
+        console.log("[Article Analysis] Article details:", {
+          id: article.id,
+          fileName: article.fileName,
+          mimeType: article.mimeType,
+          hasExtractedText: !!article.extractedText,
+          extractedTextLength: article.extractedText?.length || 0
+        });
+
         try {
           let text: string;
           
