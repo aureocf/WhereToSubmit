@@ -24,11 +24,19 @@ export async function extractTextFromPDF(pdfUrl: string): Promise<string> {
       isLocalFile = true;
       tempPdfPath = pdfUrl.replace('file://', '');
     } else {
-      // Download PDF from URL
-      const response = await fetch(pdfUrl);
+      // Download PDF from URL (signed URLs don't need auth headers)
+      console.log('[PDF] Downloading from signed URL');
+      const response = await fetch(pdfUrl, {
+        method: 'GET',
+        headers: {
+          'User-Agent': 'WhereToSubmit/1.0'
+        }
+      });
       if (!response.ok) {
+        console.error('[PDF] Download failed:', response.status, response.statusText);
         throw new Error(`Failed to download PDF: ${response.statusText}`);
       }
+      console.log('[PDF] Download successful');
       
       const pdfBuffer = Buffer.from(await response.arrayBuffer());
       

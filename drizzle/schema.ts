@@ -74,6 +74,7 @@ export const articles = mysqlTable("articles", {
   ]).default("pending"),
   analysisError: text("analysisError"),
   analyzed: timestamp("analyzed"),
+  extractedText: text("extractedText"),
   title: text("title"),
   abstract: text("abstract"),
   keywords: text("keywords"),

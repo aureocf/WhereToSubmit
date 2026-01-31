@@ -236,3 +236,6 @@
 
 ## Bug Reportado
 - [x] Corrigir problema ao deletar PDF - interface não atualiza automaticamente, precisa relogar
+
+## Bug Crítico - Análise Falhando
+- [x] Investigar e corrigir erro "Falha ao analisar artigo" que persiste - Solução: extrair texto durante upload

@@ -1,0 +1,16 @@
+{
+  "query": "SELECT id, fileName, fileKey, fileUrl FROM articles WHERE userId = 30007 ORDER BY uploadedAt DESC LIMIT 1;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2NWZEFqhssQNAd8.d086f8f164b2 --database UULSeC8CxraZaaSgJtL3Yi --execute SELECT id, fileName, fileKey, fileUrl FROM articles WHERE userId = 30007 ORDER BY uploadedAt DESC LIMIT 1;",
+  "rows": [
+    {
+      "id": "60006",
+      "fileName": "TCC - Jorge - Parkinson e sono REM.pdf",
+      "fileKey": "articles/30007/SVkKpgWoOitcfwKWc0gNm.pdf",
+      "fileUrl": "https://d2xsxph8kpxj0f.cloudfront.net/310419663032101918/UULSeC8CxraZaaSgJtL3Yi/articles/30007/SVkKpgWoOitcfwKWc0gNm.pdf"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tfileName\tfileKey\tfileUrl\n60006\tTCC - Jorge - Parkinson e sono REM.pdf\tarticles/30007/SVkKpgWoOitcfwKWc0gNm.pdf\thttps://d2xsxph8kpxj0f.cloudfront.net/310419663032101918/UULSeC8CxraZaaSgJtL3Yi/articles/30007/SVkKpgWoOitcfwKWc0gNm.pdf\n",
+  "stderr": "",
+  "execution_time_ms": 245
+}

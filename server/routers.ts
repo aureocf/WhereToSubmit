@@ -5,7 +5,7 @@ import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import { createUser, getUserByEmail, getLatestArticle, getAllArticles, createArticle, deleteArticle, setPasswordResetToken, getUserByResetToken, resetUserPassword, updateArticleAnalysis, updateArticleStatus, saveJournalRecommendations, getJournalRecommendations, getArticleById, addFavoriteJournal, removeFavoriteJournal, getFavoriteJournals, isFavoriteJournal, getUserStatistics, updateUserProfile } from "./db";
 import { sendToGoogleSheets, formatGender, formatAcademicLevel } from "./googleSheets";
-import { storagePut } from "./storage";
+import { storagePut, storageGet } from "./storage";
 import { nanoid } from "nanoid";
 import { sendWelcomeEmail, notifyUserRegistration, sendPasswordResetEmail, sendPasswordResetConfirmationEmail, sendAnalysisCompleteEmail } from "./email";
 
@@ -327,24 +327,59 @@ export const appRouter = router({
         const fileExtension = input.mimeType === "application/pdf" ? "pdf" : "docx";
         const fileKey = `articles/${ctx.user.id}/${nanoid()}.${fileExtension}`;
 
-        // Upload to S3
-        const { url } = await storagePut(fileKey, buffer, input.mimeType);
+        try {
+          console.log("[Article Upload] Starting upload for user", ctx.user.id);
+          
+          // Upload to S3
+          console.log("[Article Upload] Uploading to S3:", fileKey);
+          const { url } = await storagePut(fileKey, buffer, input.mimeType);
+          console.log("[Article Upload] S3 upload successful:", url);
 
-        // Save to database
-        await createArticle({
-          userId: ctx.user.id,
-          fileName: input.fileName,
-          fileKey,
-          fileUrl: url,
-          fileSize: input.fileSize,
-          mimeType: input.mimeType,
-        });
+          // Extract text immediately from buffer
+          console.log("[Article Upload] Extracting text from file...");
+          let extractedText: string | null = null;
+          try {
+            // Save buffer to temp file
+            const tempPath = `/tmp/${nanoid()}.${fileExtension}`;
+            const fs = await import('fs/promises');
+            await fs.writeFile(tempPath, buffer);
+            
+            // Extract text
+            extractedText = await extractTextFromArticle(tempPath, input.mimeType);
+            console.log("[Article Upload] Text extracted:", extractedText.length, "characters");
+            
+            // Clean up temp file
+            await fs.unlink(tempPath);
+          } catch (extractError) {
+            console.error("[Article Upload] Failed to extract text:", extractError);
+            // Continue without extracted text - will try again during analysis
+          }
 
-        return {
-          success: true,
-          message: "✅ Arquivo recebido com sucesso. Em breve você receberá recomendações.",
-          url,
-        };
+          // Save to database
+          console.log("[Article Upload] Saving to database...");
+          await createArticle({
+            userId: ctx.user.id,
+            fileName: input.fileName,
+            fileKey,
+            fileUrl: url,
+            fileSize: input.fileSize,
+            mimeType: input.mimeType,
+            extractedText,
+          });
+          console.log("[Article Upload] Database save successful");
+
+          return {
+            success: true,
+            message: "✅ Arquivo recebido com sucesso. Clique em 'Analisar artigo' para continuar.",
+            url,
+          };
+        } catch (error) {
+          console.error("[Article Upload] Error:", error);
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Falha ao fazer upload do artigo. Tente novamente.",
+          });
+        }
       }),
     getLatest: protectedProcedure.query(async ({ ctx }) => {
       const article = await getLatestArticle(ctx.user.id);
@@ -388,11 +423,25 @@ export const appRouter = router({
         }
 
         try {
-          // Update status: extracting
-          await updateArticleStatus(input.articleId, 'extracting');
+          let text: string;
           
-          // Extract text from article (PDF or DOCX)
-          const text = await extractTextFromArticle(article.fileUrl, article.mimeType);
+          // Check if text was already extracted during upload
+          if (article.extractedText && article.extractedText.length > 100) {
+            console.log("[Article Analysis] Using pre-extracted text:", article.extractedText.length, "characters");
+            text = article.extractedText;
+          } else {
+            // Need to extract text now
+            console.log("[Article Analysis] No pre-extracted text, extracting now...");
+            await updateArticleStatus(input.articleId, 'extracting');
+            
+            // Get signed URL for file access
+            console.log("[Article Analysis] Getting signed URL for:", article.fileKey);
+            const { url: signedUrl } = await storageGet(article.fileKey);
+            console.log("[Article Analysis] Signed URL obtained");
+            
+            // Extract text from article (PDF or DOCX)
+            text = await extractTextFromArticle(signedUrl, article.mimeType);
+          }
 
           // Update status: analyzing
           await updateArticleStatus(input.articleId, 'analyzing');
