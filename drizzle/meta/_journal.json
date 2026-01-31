@@ -57,6 +57,13 @@
       "when": 1769883203224,
       "tag": "0007_white_rocket_racer",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1769884098549,
+      "tag": "0008_bumpy_magus",
+      "breakpoints": true
     }
   ]
 }

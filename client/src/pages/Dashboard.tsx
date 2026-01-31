@@ -15,6 +15,8 @@ import { generatePDFReport } from "@/lib/pdfGenerator";
 import { AnalysisProgress, AnalysisStep } from "@/components/AnalysisProgress";
 import { PDFPreview } from "@/components/PDFPreview";
 import { JournalComparisonTable } from "@/components/JournalComparisonTable";
+import { UserStatistics } from "@/components/UserStatistics";
+import { ORCIDLink } from "@/components/ORCIDLink";
 
 export default function Dashboard() {
   const { user, loading: authLoading, logout } = useAuth();
@@ -177,6 +179,16 @@ export default function Dashboard() {
           <p className="text-gray-600">
             Gerencie seus artigos científicos e receba recomendações personalizadas de revistas acadêmicas.
           </p>
+        </div>
+
+        {/* User Statistics */}
+        <div className="mb-8">
+          <UserStatistics />
+        </div>
+
+        {/* ORCID Integration */}
+        <div className="mb-8">
+          <ORCIDLink />
         </div>
 
         {/* Upload Section */}

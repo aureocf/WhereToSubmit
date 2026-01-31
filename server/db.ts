@@ -501,3 +501,186 @@ export async function isFavoriteJournal(userId: number, recommendationId: number
 
   return result.length > 0;
 }
+
+/**
+ * Get user statistics
+ */
+export async function getUserStatistics(userId: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get statistics: database not available");
+    return null;
+  }
+
+  try {
+    // Get all user articles
+    const userArticles = await db
+      .select()
+      .from(articles)
+      .where(eq(articles.userId, userId));
+
+    // Calculate metrics
+    const totalArticles = userArticles.length;
+    const analyzedArticles = userArticles.filter(a => a.analyzed).length;
+    const pendingArticles = totalArticles - analyzedArticles;
+
+    // Get research areas distribution
+    const researchAreas: Record<string, number> = {};
+    userArticles.forEach(article => {
+      if (article.researchArea) {
+        researchAreas[article.researchArea] = (researchAreas[article.researchArea] || 0) + 1;
+      }
+    });
+
+    // Get articles by month (last 6 months)
+    const articlesByMonth: Record<string, number> = {};
+    const sixMonthsAgo = new Date();
+    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+
+    userArticles.forEach(article => {
+      const date = new Date(article.uploadedAt);
+      if (date >= sixMonthsAgo) {
+        const monthKey = date.toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
+        articlesByMonth[monthKey] = (articlesByMonth[monthKey] || 0) + 1;
+      }
+    });
+
+    // Get total recommendations count
+    let totalRecommendations = 0;
+    for (const article of userArticles) {
+      if (article.analyzed) {
+        const recs = await db
+          .select()
+          .from(journalRecommendations)
+          .where(eq(journalRecommendations.articleId, article.id));
+        totalRecommendations += recs.length;
+      }
+    }
+
+    // Get most recommended journals
+    const journalCounts: Record<string, number> = {};
+    for (const article of userArticles) {
+      if (article.analyzed) {
+        const recs = await db
+          .select()
+          .from(journalRecommendations)
+          .where(eq(journalRecommendations.articleId, article.id));
+        
+        recs.forEach(rec => {
+          journalCounts[rec.journalName] = (journalCounts[rec.journalName] || 0) + 1;
+        });
+      }
+    }
+
+    const topJournals = Object.entries(journalCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([name, count]) => ({ name, count }));
+
+    return {
+      totalArticles,
+      analyzedArticles,
+      pendingArticles,
+      totalRecommendations,
+      researchAreas,
+      articlesByMonth,
+      topJournals,
+    };
+  } catch (error) {
+    console.error("[Database] Failed to get statistics:", error);
+    return null;
+  }
+}
+
+/**
+ * Link ORCID account to user
+ */
+export async function linkORCIDAccount(
+  userId: number,
+  orcidId: string,
+  accessToken: string,
+  refreshToken: string,
+  expiresIn: number
+) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot link ORCID: database not available");
+    return false;
+  }
+
+  try {
+    const tokenExpiry = new Date(Date.now() + expiresIn * 1000);
+    
+    await db
+      .update(users)
+      .set({
+        orcidId,
+        orcidAccessToken: accessToken,
+        orcidRefreshToken: refreshToken,
+        orcidTokenExpiry: tokenExpiry,
+      })
+      .where(eq(users.id, userId));
+
+    return true;
+  } catch (error) {
+    console.error("[Database] Failed to link ORCID account:", error);
+    return false;
+  }
+}
+
+/**
+ * Unlink ORCID account from user
+ */
+export async function unlinkORCIDAccount(userId: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot unlink ORCID: database not available");
+    return false;
+  }
+
+  try {
+    await db
+      .update(users)
+      .set({
+        orcidId: null,
+        orcidAccessToken: null,
+        orcidRefreshToken: null,
+        orcidTokenExpiry: null,
+      })
+      .where(eq(users.id, userId));
+
+    return true;
+  } catch (error) {
+    console.error("[Database] Failed to unlink ORCID account:", error);
+    return false;
+  }
+}
+
+/**
+ * Get user's ORCID tokens
+ */
+export async function getUserORCIDTokens(userId: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get ORCID tokens: database not available");
+    return null;
+  }
+
+  try {
+    const [user] = await db
+      .select({
+        orcidId: users.orcidId,
+        orcidAccessToken: users.orcidAccessToken,
+        orcidRefreshToken: users.orcidRefreshToken,
+        orcidTokenExpiry: users.orcidTokenExpiry,
+      })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    return user || null;
+  } catch (error) {
+    console.error("[Database] Failed to get ORCID tokens:", error);
+    return null;
+  }
+}

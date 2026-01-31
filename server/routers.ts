@@ -3,11 +3,12 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
-import { createUser, getUserByEmail, getLatestArticle, getAllArticles, createArticle, setPasswordResetToken, getUserByResetToken, resetUserPassword, updateArticleAnalysis, updateArticleStatus, saveJournalRecommendations, getJournalRecommendations, getArticleById, addFavoriteJournal, removeFavoriteJournal, getFavoriteJournals, isFavoriteJournal } from "./db";
+import { createUser, getUserByEmail, getLatestArticle, getAllArticles, createArticle, setPasswordResetToken, getUserByResetToken, resetUserPassword, updateArticleAnalysis, updateArticleStatus, saveJournalRecommendations, getJournalRecommendations, getArticleById, addFavoriteJournal, removeFavoriteJournal, getFavoriteJournals, isFavoriteJournal, getUserStatistics, linkORCIDAccount, unlinkORCIDAccount, getUserORCIDTokens } from "./db";
 import { sendToGoogleSheets, formatGender, formatAcademicLevel } from "./googleSheets";
 import { storagePut } from "./storage";
 import { nanoid } from "nanoid";
 import { sendWelcomeEmail, notifyUserRegistration, sendPasswordResetEmail, sendPasswordResetConfirmationEmail, sendAnalysisCompleteEmail } from "./email";
+import { getORCIDAuthorizationUrl, exchangeORCIDCode, getORCIDProfile } from "./orcid";
 import { extractTextFromArticle, analyzeArticleWithAI, generateJournalRecommendations } from "./articleAnalysis";
 import { TRPCError } from "@trpc/server";
 
@@ -549,6 +550,139 @@ export const appRouter = router({
       .query(async ({ ctx, input }) => {
         const isFavorite = await isFavoriteJournal(ctx.user.id, input.recommendationId);
         return { isFavorite };
+      }),
+  }),
+  
+  stats: router({
+    /**
+     * Get user statistics
+     */
+    get: protectedProcedure
+      .query(async ({ ctx }) => {
+        const stats = await getUserStatistics(ctx.user.id);
+        
+        if (!stats) {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Falha ao obter estatísticas.",
+          });
+        }
+        
+        return stats;
+      }),
+  }),
+  
+  orcid: router({
+    /**
+     * Get ORCID authorization URL
+     */
+    getAuthUrl: protectedProcedure
+      .query(async ({ ctx }) => {
+        const redirectUri = `${process.env.VITE_FRONTEND_FORGE_API_URL || 'http://localhost:3000'}/orcid/callback`;
+        const state = `${ctx.user.id}-${Date.now()}`;
+        
+        try {
+          const authUrl = getORCIDAuthorizationUrl(redirectUri, state);
+          return { authUrl, state };
+        } catch (error: any) {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: error.message || "Falha ao gerar URL de autorização ORCID.",
+          });
+        }
+      }),
+    
+    /**
+     * Link ORCID account
+     */
+    link: protectedProcedure
+      .input(z.object({
+        code: z.string(),
+        state: z.string(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        // Validate state
+        const [userId] = input.state.split('-');
+        if (parseInt(userId) !== ctx.user.id) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Estado inválido.",
+          });
+        }
+        
+        const redirectUri = `${process.env.VITE_FRONTEND_FORGE_API_URL || 'http://localhost:3000'}/orcid/callback`;
+        
+        try {
+          // Exchange code for token
+          const tokenData = await exchangeORCIDCode(input.code, redirectUri);
+          
+          // Link account
+          const linked = await linkORCIDAccount(
+            ctx.user.id,
+            tokenData.orcidId,
+            tokenData.accessToken,
+            tokenData.refreshToken,
+            tokenData.expiresIn
+          );
+          
+          if (!linked) {
+            throw new TRPCError({
+              code: "INTERNAL_SERVER_ERROR",
+              message: "Falha ao vincular conta ORCID.",
+            });
+          }
+          
+          // Get profile data
+          const profile = await getORCIDProfile(tokenData.orcidId, tokenData.accessToken);
+          
+          return {
+            success: true,
+            orcidId: tokenData.orcidId,
+            profile,
+          };
+        } catch (error: any) {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: error.message || "Falha ao vincular conta ORCID.",
+          });
+        }
+      }),
+    
+    /**
+     * Unlink ORCID account
+     */
+    unlink: protectedProcedure
+      .mutation(async ({ ctx }) => {
+        const unlinked = await unlinkORCIDAccount(ctx.user.id);
+        
+        if (!unlinked) {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Falha ao desvincular conta ORCID.",
+          });
+        }
+        
+        return { success: true };
+      }),
+    
+    /**
+     * Get ORCID profile
+     */
+    getProfile: protectedProcedure
+      .query(async ({ ctx }) => {
+        const tokens = await getUserORCIDTokens(ctx.user.id);
+        
+        if (!tokens || !tokens.orcidId || !tokens.orcidAccessToken) {
+          return null;
+        }
+        
+        try {
+          const profile = await getORCIDProfile(tokens.orcidId, tokens.orcidAccessToken);
+          return profile;
+        } catch (error: any) {
+          console.error("[ORCID] Failed to get profile:", error);
+          return null;
+        }
       }),
   }),
 });

@@ -197,3 +197,18 @@
 - [x] Testar notificação por email completa
 - [x] Testar exportação Excel/CSV com dados reais
 - [x] Testar navegação e filtros do histórico
+
+## Novas Funcionalidades - Estatísticas e ORCID
+- [x] Criar procedimento para obter estatísticas do usuário
+- [x] Calcular métricas: total de artigos, revistas recomendadas, áreas frequentes
+- [x] Implementar componente de cards de estatísticas
+- [x] Adicionar gráfico de artigos por área de pesquisa
+- [x] Adicionar gráfico de análises ao longo do tempo
+- [x] Integrar estatísticas no Dashboard
+- [x] Pesquisar API e OAuth do ORCID
+- [x] Criar procedimento de autenticação ORCID
+- [x] Adicionar campo orcidId na tabela users
+- [x] Implementar importação de perfil ORCID
+- [x] Criar componente de vinculação ORCID no Dashboard
+- [x] Testar fluxo completo de vinculação ORCID
+- [x] Testar importação de dados do perfil ORCID

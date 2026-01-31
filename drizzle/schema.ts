@@ -36,6 +36,12 @@ export const users = mysqlTable("users", {
   resetPasswordToken: varchar("resetPasswordToken", { length: 64 }),
   resetPasswordTokenExpiry: timestamp("resetPasswordTokenExpiry"),
   
+  // ORCID integration
+  orcidId: varchar("orcidId", { length: 19 }), // Format: 0000-0001-2345-6789
+  orcidAccessToken: text("orcidAccessToken"),
+  orcidRefreshToken: text("orcidRefreshToken"),
+  orcidTokenExpiry: timestamp("orcidTokenExpiry"),
+  
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
