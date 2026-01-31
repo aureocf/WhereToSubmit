@@ -71,6 +71,13 @@
       "when": 1769888592112,
       "tag": "0009_messy_nemesis",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "5",
+      "when": 1769891148864,
+      "tag": "0010_curved_hawkeye",
+      "breakpoints": true
     }
   ]
 }

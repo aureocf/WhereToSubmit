@@ -269,7 +269,7 @@ export default function Dashboard() {
                     {/* PDF Preview Button */}
                     {latestArticle.mimeType === 'application/pdf' && (
                       <PDFPreview 
-                        pdfUrl={latestArticle.fileUrl} 
+                        articleId={latestArticle.id} 
                         fileName={latestArticle.fileName}
                       />
                     )}

@@ -239,3 +239,19 @@
 
 ## Bug Crítico - Análise Falhando
 - [x] Investigar e corrigir erro "Falha ao analisar artigo" que persiste - Solução: extrair texto durante upload
+
+## Bug Crítico URGENTE - Extração Falhando
+- [x] Corrigir extração de texto durante upload - usando child_process com pdftotext
+- [x] Corrigir schema JSON da OpenAI para modo strict (todos os campos obrigatórios)
+- [ ] Corrigir visualização de PDF criando endpoint que serve arquivos via URL assinada
+
+## Novas Funcionalidades Solicitadas
+- [x] Permitir enviar múltiplos artigos (backend já suporta com getAll)
+- [x] Aumentar recomendações de 5 para 10-20 revistas
+- [x] Adicionar campo: tempo médio entre envio e publicação
+- [x] Adicionar campo: Qualis (classificação brasileira)
+- [x] Adicionar campo: índice de rejeição de artigos
+- [x] Adicionar campo: preço para publicar em reais (conversão automática USD→BRL)
+- [x] Implementar API de cotação de câmbio para converter preços
+- [ ] Atualizar interface para mostrar todos os artigos do usuário
+- [ ] Atualizar tabela de recomendações com novos campos

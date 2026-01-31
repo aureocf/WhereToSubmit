@@ -11,6 +11,9 @@ import { sendWelcomeEmail, notifyUserRegistration, sendPasswordResetEmail, sendP
 
 import { extractTextFromArticle, analyzeArticleWithAI, generateJournalRecommendations } from "./articleAnalysis";
 import { TRPCError } from "@trpc/server";
+import { execSync } from 'child_process';
+import { writeFileSync, unlinkSync } from 'fs';
+import { convertUSDtoBRL } from "./currencyConverter";
 
 // Password hashing utilities
 async function hashPassword(password: string): Promise<string> {
@@ -335,21 +338,28 @@ export const appRouter = router({
           const { url } = await storagePut(fileKey, buffer, input.mimeType);
           console.log("[Article Upload] S3 upload successful:", url);
 
-          // Extract text immediately from buffer
+          // Extract text immediately from buffer using pdftotext
           console.log("[Article Upload] Extracting text from file...");
           let extractedText: string | null = null;
           try {
             // Save buffer to temp file
             const tempPath = `/tmp/${nanoid()}.${fileExtension}`;
-            const fs = await import('fs/promises');
-            await fs.writeFile(tempPath, buffer);
+            writeFileSync(tempPath, buffer);
             
-            // Extract text
-            extractedText = await extractTextFromArticle(tempPath, input.mimeType);
-            console.log("[Article Upload] Text extracted:", extractedText.length, "characters");
+            // Extract text using pdftotext or mammoth
+            if (input.mimeType === 'application/pdf') {
+              const textOutput = execSync(`pdftotext "${tempPath}" - 2>/dev/null`, { encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 });
+              extractedText = textOutput.trim();
+            } else if (input.mimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+              const mammoth = await import('mammoth');
+              const result = await mammoth.extractRawText({ path: tempPath });
+              extractedText = result.value;
+            }
+            
+            console.log("[Article Upload] Text extracted:", extractedText?.length || 0, "characters");
             
             // Clean up temp file
-            await fs.unlink(tempPath);
+            unlinkSync(tempPath);
           } catch (extractError) {
             console.error("[Article Upload] Failed to extract text:", extractError);
             // Continue without extracted text - will try again during analysis
@@ -465,17 +475,26 @@ export const appRouter = router({
           // Generate journal recommendations
           const recommendations = await generateJournalRecommendations(analysis);
 
-          // Save recommendations to database
-          const recsToSave = recommendations.map(rec => ({
-            articleId: input.articleId,
-            journalName: rec.journalName,
-            issn: rec.issn || null,
-            publisher: rec.publisher || null,
-            impactFactor: rec.impactFactor ? String(rec.impactFactor) : null,
-            scope: rec.scope || null,
-            submissionUrl: rec.submissionUrl || null,
-            matchScore: rec.matchScore,
-            reasoning: rec.reasoning,
+          // Save recommendations to database with currency conversion
+          const recsToSave = await Promise.all(recommendations.map(async rec => {
+            const publicationFeeBRL = rec.publicationFeeUSD ? await convertUSDtoBRL(rec.publicationFeeUSD) : null;
+            
+            return {
+              articleId: input.articleId,
+              journalName: rec.journalName,
+              issn: rec.issn || null,
+              publisher: rec.publisher || null,
+              impactFactor: rec.impactFactor ? String(rec.impactFactor) : null,
+              scope: rec.scope || null,
+              submissionUrl: rec.submissionUrl || null,
+              matchScore: rec.matchScore,
+              reasoning: rec.reasoning,
+              publicationTime: rec.publicationTime || null,
+              qualis: rec.qualis || null,
+              rejectionRate: rec.rejectionRate || null,
+              publicationFeeUSD: rec.publicationFeeUSD ? String(rec.publicationFeeUSD) : null,
+              publicationFeeBRL: publicationFeeBRL,
+            };
           }));
           await saveJournalRecommendations(input.articleId, recsToSave);
 
@@ -562,6 +581,40 @@ export const appRouter = router({
         return {
           success: true,
           message: "✅ Artigo deletado com sucesso.",
+        };
+      }),
+    getSignedUrl: protectedProcedure
+      .input(
+        z.object({
+          articleId: z.number(),
+        })
+      )
+      .query(async ({ input, ctx }) => {
+        // Get article
+        const article = await getArticleById(input.articleId);
+        
+        if (!article) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Artigo não encontrado.",
+          });
+        }
+
+        // Check if user owns the article
+        if (article.userId !== ctx.user.id) {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "Você não tem permissão para acessar este artigo.",
+          });
+        }
+
+        // Get signed URL
+        const { url } = await storageGet(article.fileKey);
+        
+        return {
+          url,
+          fileName: article.fileName,
+          mimeType: article.mimeType,
         };
       }),
   }),

@@ -105,6 +105,12 @@ export const journalRecommendations = mysqlTable("journal_recommendations", {
   submissionUrl: text("submissionUrl"),
   matchScore: int("matchScore"),
   reasoning: text("reasoning"),
+  // Novos campos
+  publicationTime: varchar("publicationTime", { length: 100 }), // Ex: "3-6 meses"
+  qualis: varchar("qualis", { length: 10 }), // Ex: "A1", "A2", "B1"
+  rejectionRate: int("rejectionRate"), // Porcentagem de rejeição (0-100)
+  publicationFeeUSD: varchar("publicationFeeUSD", { length: 20 }), // Preço em USD
+  publicationFeeBRL: varchar("publicationFeeBRL", { length: 20 }), // Preço convertido em BRL
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 

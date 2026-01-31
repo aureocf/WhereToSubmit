@@ -226,7 +226,6 @@ Se alguma informação não estiver clara, faça uma inferência baseada no cont
     throw new Error('Falha ao analisar artigo com IA');
   }
 }
-
 interface JournalRecommendation {
   journalName: string;
   issn?: string;
@@ -236,6 +235,10 @@ interface JournalRecommendation {
   submissionUrl?: string;
   matchScore: number;
   reasoning: string;
+  publicationTime?: string; // Tempo médio de publicação (ex: "3-6 meses")
+  qualis?: string; // Classificação Qualis (ex: "A1", "B2")
+  rejectionRate?: number; // Taxa de rejeição (0-100)
+  publicationFeeUSD?: number; // Taxa de publicação em USD
 }
 
 /**
@@ -253,7 +256,7 @@ export async function generateJournalRecommendations(
         },
         {
           role: 'user',
-          content: `Com base na análise do artigo abaixo, recomende 5 revistas científicas adequadas para submissão:
+          content: `Com base na análise do artigo abaixo, recomende entre 10 a 20 revistas científicas adequadas para submissão:
 
 Título: ${analysis.title}
 Área de Pesquisa: ${analysis.researchArea}
@@ -261,21 +264,30 @@ Metodologia: ${analysis.methodology}
 Nível Acadêmico: ${analysis.academicLevel}
 Palavras-chave: ${analysis.keywords.join(', ')}
 
-Retorne um JSON com a seguinte estrutura (array de 5 recomendações):
+Retorne um JSON com a seguinte estrutura (array de 10 a 20 recomendações):
 [
   {
     "journalName": "nome da revista",
-    "issn": "ISSN da revista (se conhecido)",
+    "issn": "ISSN da revista (use '0000-0000' se desconhecido)",
     "publisher": "editora",
-    "impactFactor": fator de impacto (número ou null),
+    "impactFactor": fator de impacto (número, use 0 se desconhecido),
     "scope": "escopo e foco da revista",
-    "submissionUrl": "URL de submissão (se conhecido)",
+    "submissionUrl": "URL de submissão (use 'https://example.com' se desconhecido)",
     "matchScore": pontuação de compatibilidade de 0 a 100,
-    "reasoning": "justificativa da recomendação"
+    "reasoning": "justificativa da recomendação",
+    "publicationTime": "tempo médio entre envio e publicação (ex: '3-6 meses', '6-12 meses')",
+    "qualis": "classificação Qualis brasileira (ex: 'A1', 'A2', 'B1', 'B2', use 'N/A' se não aplicável)",
+    "rejectionRate": taxa de rejeição em porcentagem de 0 a 100 (use 50 se desconhecido),
+    "publicationFeeUSD": taxa de publicação em dólares (número, use 0 para revistas gratuitas)
   }
 ]
 
-Priorize revistas de acesso aberto e com boa reputação na área.`
+IMPORTANTE: 
+- Todos os campos são obrigatórios. Se não souber um valor exato, use estimativas razoáveis.
+- Priorize revistas de acesso aberto e com boa reputação na área.
+- Inclua tanto revistas internacionais quanto brasileiras quando relevante.
+- Para revistas brasileiras, sempre inclua a classificação Qualis.
+- Retorne entre 10 e 20 recomendações ordenadas por relevância (matchScore).`
         }
       ],
       response_format: {
@@ -292,15 +304,19 @@ Priorize revistas de acesso aberto e com boa reputação na área.`
                   type: 'object',
                   properties: {
                     journalName: { type: 'string' },
-                    issn: { type: ['string', 'null'] },
-                    publisher: { type: ['string', 'null'] },
-                    impactFactor: { type: ['number', 'null'] },
-                    scope: { type: ['string', 'null'] },
-                    submissionUrl: { type: ['string', 'null'] },
+                    issn: { type: 'string' },
+                    publisher: { type: 'string' },
+                    impactFactor: { type: 'number' },
+                    scope: { type: 'string' },
+                    submissionUrl: { type: 'string' },
                     matchScore: { type: 'number' },
-                    reasoning: { type: 'string' }
+                    reasoning: { type: 'string' },
+                    publicationTime: { type: 'string' },
+                    qualis: { type: 'string' },
+                    rejectionRate: { type: 'number' },
+                    publicationFeeUSD: { type: 'number' }
                   },
-                  required: ['journalName', 'matchScore', 'reasoning'],
+                  required: ['journalName', 'issn', 'publisher', 'impactFactor', 'scope', 'submissionUrl', 'matchScore', 'reasoning', 'publicationTime', 'qualis', 'rejectionRate', 'publicationFeeUSD'],
                   additionalProperties: false
                 }
               }
