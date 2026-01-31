@@ -84,3 +84,32 @@
 - [x] Adicionar botão "Analisar Artigo" no dashboard
 - [x] Criar visualização de recomendações de revistas
 - [x] Testar análise completa de artigo
+
+## Notificações por Email Automáticas
+- [x] Criar template de email de análise concluída
+- [x] Implementar envio de email após análise bem-sucedida
+- [x] Incluir resumo das recomendações no email
+- [x] Adicionar link direto para dashboard no email
+- [x] Testar envio de email de notificação
+
+## Histórico de Artigos
+- [x] Atualizar queries para buscar todos os artigos do usuário
+- [x] Criar procedimento tRPC para listar todos os artigos
+- [x] Criar página de histórico de artigos
+- [x] Adicionar navegação para página de histórico
+- [x] Implementar visualização de lista de artigos
+- [x] Adicionar filtros e ordenação
+- [x] Permitir visualizar análise de artigos anteriores
+- [x] Testar histórico completo
+
+## Exportação de Relatório em PDF
+- [x] Instalar biblioteca de geração de PDF
+- [x] Criar template de relatório profissional
+- [x] Implementar geração de PDF com análise completa
+- [x] Incluir recomendações formatadas no PDF
+- [x] Adicionar botão de exportação no dashboard
+- [x] Implementar download do PDF
+- [x] Testar geração e download de PDF
+
+## Bugs Reportados
+- [x] Corrigir redirecionamento após login - usuário não consegue acessar dashboard

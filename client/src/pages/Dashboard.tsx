@@ -7,10 +7,11 @@ import { Separator } from "@/components/ui/separator";
 import { trpc } from "@/lib/trpc";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { FileText, LogOut, Loader2, Sparkles, ExternalLink, Award } from "lucide-react";
+import { FileText, LogOut, Loader2, Sparkles, ExternalLink, Award, Download } from "lucide-react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 import { useState } from "react";
+import { generatePDFReport } from "@/lib/pdfGenerator";
 
 export default function Dashboard() {
   const { user, loading: authLoading, logout } = useAuth();
@@ -57,6 +58,37 @@ export default function Dashboard() {
     analyzeMutation.mutate({ articleId: latestArticle.id });
   };
 
+  const handleExportPDF = () => {
+    if (!latestArticle || !recommendationsData?.recommendations) return;
+
+    const academicLevelLabels = {
+      undergraduate: "Graduação",
+      masters: "Mestrado",
+      doctorate: "Doutorado",
+      postdoctorate: "Pós-Doutorado",
+    };
+
+    try {
+      generatePDFReport(
+        {
+          title: latestArticle.title || latestArticle.fileName,
+          abstract: latestArticle.abstract || "",
+          researchArea: latestArticle.researchArea || "",
+          methodology: latestArticle.methodology || "",
+          keywords: latestArticle.keywords || "",
+          academicLevel: latestArticle.academicLevel ? academicLevelLabels[latestArticle.academicLevel] : "Não especificado",
+          uploadedAt: new Date(latestArticle.uploadedAt),
+        },
+        recommendationsData.recommendations,
+        user?.name || "Pesquisador"
+      );
+      toast.success("✅ Relatório PDF exportado com sucesso!");
+    } catch (error) {
+      console.error("Error generating PDF:", error);
+      toast.error("❌ Falha ao gerar PDF. Tente novamente.");
+    }
+  };
+
   if (authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -83,10 +115,16 @@ export default function Dashboard() {
       <header className="bg-white border-b">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <h1 className="text-2xl font-bold text-blue-600">WhereToSubmit</h1>
-          <Button onClick={handleLogout} variant="ghost" size="sm">
-            <LogOut className="h-4 w-4 mr-2" />
-            Sair
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button onClick={() => setLocation("/historico")} variant="ghost" size="sm">
+              <FileText className="h-4 w-4 mr-2" />
+              Histórico
+            </Button>
+            <Button onClick={handleLogout} variant="ghost" size="sm">
+              <LogOut className="h-4 w-4 mr-2" />
+              Sair
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -218,9 +256,19 @@ export default function Dashboard() {
             {latestArticle.analyzed && recommendationsData?.recommendations && recommendationsData.recommendations.length > 0 && (
               <Card>
                 <CardHeader>
-                  <div className="flex items-center gap-2">
-                    <Award className="h-5 w-5 text-blue-600" />
-                    <CardTitle>Recomendações de Revistas Científicas</CardTitle>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Award className="h-5 w-5 text-blue-600" />
+                      <CardTitle>Recomendações de Revistas Científicas</CardTitle>
+                    </div>
+                    <Button
+                      onClick={handleExportPDF}
+                      variant="outline"
+                      size="sm"
+                    >
+                      <Download className="h-4 w-4 mr-2" />
+                      Exportar PDF
+                    </Button>
                   </div>
                   <CardDescription>
                     Baseado na análise do seu artigo, recomendamos as seguintes revistas:

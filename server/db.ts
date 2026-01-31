@@ -169,6 +169,25 @@ export async function getLatestArticle(userId: number) {
   return result.length > 0 ? result[0] : undefined;
 }
 
+/**
+ * Get all articles for a user
+ */
+export async function getAllArticles(userId: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get articles: database not available");
+    return [];
+  }
+
+  const result = await db
+    .select()
+    .from(articles)
+    .where(eq(articles.userId, userId))
+    .orderBy(desc(articles.uploadedAt));
+
+  return result;
+}
+
 export async function getUserByVerificationToken(token: string) {
   const db = await getDb();
   if (!db) {

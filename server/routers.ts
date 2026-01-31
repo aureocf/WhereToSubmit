@@ -3,11 +3,11 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
-import { createUser, getUserByEmail, getLatestArticle, createArticle, setPasswordResetToken, getUserByResetToken, resetUserPassword, updateArticleAnalysis, saveJournalRecommendations, getJournalRecommendations, getArticleById } from "./db";
+import { createUser, getUserByEmail, getLatestArticle, getAllArticles, createArticle, setPasswordResetToken, getUserByResetToken, resetUserPassword, updateArticleAnalysis, saveJournalRecommendations, getJournalRecommendations, getArticleById } from "./db";
 import { sendToGoogleSheets, formatGender, formatAcademicLevel } from "./googleSheets";
 import { storagePut } from "./storage";
 import { nanoid } from "nanoid";
-import { sendWelcomeEmail, notifyUserRegistration, sendPasswordResetEmail, sendPasswordResetConfirmationEmail } from "./email";
+import { sendWelcomeEmail, notifyUserRegistration, sendPasswordResetEmail, sendPasswordResetConfirmationEmail, sendAnalysisCompleteEmail } from "./email";
 import { extractTextFromPDF, analyzeArticleWithAI, generateJournalRecommendations } from "./articleAnalysis";
 import { TRPCError } from "@trpc/server";
 
@@ -148,8 +148,20 @@ export const appRouter = router({
 
         // Email verification removed - users can login immediately after registration
 
-        // Create session - simplified version
-        // In production, use proper JWT tokens
+        // Create session JWT token
+        const { sdk } = await import("./_core/sdk");
+        const sessionToken = await sdk.createSessionToken(`custom-${user.id}`, {
+          name: user.fullName || user.name || "",
+          expiresInMs: 365 * 24 * 60 * 60 * 1000, // 1 year
+        });
+
+        // Set session cookie
+        const cookieOptions = getSessionCookieOptions(ctx.req);
+        ctx.res.cookie(COOKIE_NAME, sessionToken, { 
+          ...cookieOptions, 
+          maxAge: 365 * 24 * 60 * 60 * 1000 // 1 year in milliseconds
+        });
+
         return {
           success: true,
           user: {
@@ -312,6 +324,10 @@ export const appRouter = router({
       const article = await getLatestArticle(ctx.user.id);
       return article;
     }),
+    getAll: protectedProcedure.query(async ({ ctx }) => {
+      const articles = await getAllArticles(ctx.user.id);
+      return articles;
+    }),
     analyze: protectedProcedure
       .input(
         z.object({
@@ -378,6 +394,19 @@ export const appRouter = router({
             reasoning: rec.reasoning,
           }));
           await saveJournalRecommendations(input.articleId, recsToSave);
+
+          // Send email notification
+          if (ctx.user.email) {
+            const dashboardUrl = `${process.env.VITE_FRONTEND_FORGE_API_URL || 'http://localhost:3000'}/dashboard`;
+            await sendAnalysisCompleteEmail({
+              to: ctx.user.email,
+              userName: ctx.user.name || 'Pesquisador',
+              articleTitle: analysis.title,
+              researchArea: analysis.researchArea,
+              recommendationsCount: recommendations.length,
+              dashboardUrl,
+            });
+          }
 
           return {
             success: true,

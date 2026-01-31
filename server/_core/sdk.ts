@@ -5,6 +5,8 @@ import { parse as parseCookieHeader } from "cookie";
 import type { Request } from "express";
 import { SignJWT, jwtVerify } from "jose";
 import type { User } from "../../drizzle/schema";
+import { users } from "../../drizzle/schema";
+import { eq } from "drizzle-orm";
 import * as db from "../db";
 import { ENV } from "./env";
 import type {
@@ -268,10 +270,22 @@ class SDKServer {
 
     const sessionUserId = session.openId;
     const signedInAt = new Date();
-    let user = await db.getUserByOpenId(sessionUserId);
+    let user: User | undefined = await db.getUserByOpenId(sessionUserId);
 
-    // If user not in DB, sync from OAuth server automatically
-    if (!user) {
+    // If user not in DB, check if it's a local user (email/password auth)
+    if (!user && sessionUserId.startsWith("custom-")) {
+      // Local user authenticated with email/password
+      const userId = parseInt(sessionUserId.replace("custom-", ""), 10);
+      if (!isNaN(userId)) {
+        const database = await db.getDb();
+        if (database) {
+          const result = await database.select().from(users).where(eq(users.id, userId)).limit(1);
+          user = result.length > 0 ? result[0] : undefined;
+        }
+      }
+    }
+    // If still not found and not a custom user, try OAuth sync
+    else if (!user) {
       try {
         const userInfo = await this.getUserInfoWithJwt(sessionCookie ?? "");
         await db.upsertUser({
