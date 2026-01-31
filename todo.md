@@ -225,3 +225,14 @@
 ## Tarefas Urgentes
 - [x] Remover funcionalidade ORCID completamente do sistema
 - [x] Corrigir problema persistente de análise de PDF que não está funcionando
+
+## Novas Funcionalidades - Feedback e Perfil
+- [x] Adicionar toasts de progresso durante análise (Extraindo → Analisando → Gerando)
+- [x] Melhorar feedback visual em cada etapa da análise
+- [x] Criar procedimento backend para atualizar perfil do usuário
+- [x] Implementar página de perfil com formulário de edição
+- [x] Adicionar validação de dados no formulário de perfil
+- [x] Mostrar resumo de atividade na página de perfil
+
+## Bug Reportado
+- [x] Corrigir problema ao deletar PDF - interface não atualiza automaticamente, precisa relogar

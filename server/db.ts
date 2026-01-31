@@ -706,3 +706,20 @@ export async function deleteArticle(articleId: number, userId: number) {
 
   console.log(`[DB] Deleted article ${articleId} and its recommendations`);
 }
+
+export async function updateUserProfile(userId: number, updates: {
+  fullName?: string;
+  email?: string;
+  profession?: string;
+  institution?: string;
+  phone?: string;
+  gender?: 'male' | 'female' | 'other' | 'prefer_not_to_say';
+  academicLevel?: 'graduation' | 'lato_sensu' | 'professional_masters' | 'academic_masters' | 'professional_doctorate' | 'academic_doctorate' | 'postdoctorate';
+}) {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+
+  await db.update(users).set(updates).where(eq(users.id, userId));
+  
+  console.log(`[DB] Updated profile for user ${userId}`);
+}

@@ -3,7 +3,7 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
-import { createUser, getUserByEmail, getLatestArticle, getAllArticles, createArticle, deleteArticle, setPasswordResetToken, getUserByResetToken, resetUserPassword, updateArticleAnalysis, updateArticleStatus, saveJournalRecommendations, getJournalRecommendations, getArticleById, addFavoriteJournal, removeFavoriteJournal, getFavoriteJournals, isFavoriteJournal, getUserStatistics } from "./db";
+import { createUser, getUserByEmail, getLatestArticle, getAllArticles, createArticle, deleteArticle, setPasswordResetToken, getUserByResetToken, resetUserPassword, updateArticleAnalysis, updateArticleStatus, saveJournalRecommendations, getJournalRecommendations, getArticleById, addFavoriteJournal, removeFavoriteJournal, getFavoriteJournals, isFavoriteJournal, getUserStatistics, updateUserProfile } from "./db";
 import { sendToGoogleSheets, formatGender, formatAcademicLevel } from "./googleSheets";
 import { storagePut } from "./storage";
 import { nanoid } from "nanoid";
@@ -272,6 +272,20 @@ export const appRouter = router({
           available: !existingUser,
           message: existingUser ? "Este email já está em uso" : "Email disponível",
         };
+      }),
+    updateProfile: protectedProcedure
+      .input(z.object({
+        fullName: z.string().min(3).optional(),
+        email: z.string().email().optional(),
+        profession: z.string().min(2).optional(),
+        institution: z.string().min(2).optional(),
+        phone: z.string().regex(/^\+\d+$/).min(11).optional(),
+        gender: z.enum(["male", "female", "other", "prefer_not_to_say"]).optional(),
+        academicLevel: z.enum(["graduation", "lato_sensu", "professional_masters", "academic_masters", "professional_doctorate", "academic_doctorate", "postdoctorate"]).optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        await updateUserProfile(ctx.user.id, input);
+        return { success: true };
       }),
   }),
 

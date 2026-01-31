@@ -56,7 +56,20 @@ export default function Dashboard() {
           'error': 'upload',
         };
         
-        setAnalysisStep(statusMap[article.analysisStatus] || 'upload');
+        const newStep = statusMap[article.analysisStatus] || 'upload';
+        
+        // Show toast when step changes
+        if (newStep !== analysisStep) {
+          if (newStep === 'extraction') {
+            toast.info("📄 Extraindo texto do documento...");
+          } else if (newStep === 'analysis') {
+            toast.info("🤖 Analisando artigo com IA...");
+          } else if (newStep === 'recommendations') {
+            toast.info("✨ Gerando recomendações de revistas...");
+          }
+        }
+        
+        setAnalysisStep(newStep);
         
         if (article.analysisStatus === 'complete') {
           setIsAnalyzing(false);
@@ -85,10 +98,14 @@ export default function Dashboard() {
     },
   });
 
+  const utils = trpc.useUtils();
+  
   const deleteMutation = trpc.articles.delete.useMutation({
     onSuccess: () => {
       toast.success("✅ Artigo deletado com sucesso!");
-      refetchArticle();
+      // Invalidate queries to refresh UI
+      utils.articles.getLatest.invalidate();
+      utils.articles.getRecommendations.invalidate();
     },
     onError: (error) => {
       toast.error(error.message || "Falha ao deletar artigo");
