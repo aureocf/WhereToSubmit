@@ -209,14 +209,21 @@ const normalizeToolChoice = (
   return toolChoice;
 };
 
-const resolveApiUrl = () =>
-  ENV.forgeApiUrl && ENV.forgeApiUrl.trim().length > 0
+const resolveApiUrl = () => {
+  // Use OpenAI API directly if OPENAI_API_KEY is set
+  if (ENV.openaiApiKey && ENV.openaiApiKey.trim().length > 0) {
+    return "https://api.openai.com/v1/chat/completions";
+  }
+  // Fallback to Forge API
+  return ENV.forgeApiUrl && ENV.forgeApiUrl.trim().length > 0
     ? `${ENV.forgeApiUrl.replace(/\/$/, "")}/v1/chat/completions`
     : "https://forge.manus.im/v1/chat/completions";
+};
 
 const assertApiKey = () => {
-  if (!ENV.forgeApiKey) {
-    throw new Error("OPENAI_API_KEY is not configured");
+  // Check if either OpenAI key or Forge key is available
+  if (!ENV.openaiApiKey && !ENV.forgeApiKey) {
+    throw new Error("OPENAI_API_KEY or BUILT_IN_FORGE_API_KEY is not configured");
   }
 };
 
@@ -279,8 +286,10 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
     response_format,
   } = params;
 
+  // Use GPT-4 if OpenAI key is set, otherwise use Gemini
+  const useOpenAI = ENV.openaiApiKey && ENV.openaiApiKey.trim().length > 0;
   const payload: Record<string, unknown> = {
-    model: "gemini-2.5-flash",
+    model: useOpenAI ? "gpt-4o" : "gemini-2.5-flash",
     messages: messages.map(normalizeMessage),
   };
 
@@ -296,9 +305,14 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
     payload.tool_choice = normalizedToolChoice;
   }
 
-  payload.max_tokens = 32768
-  payload.thinking = {
-    "budget_tokens": 128
+  // Only add thinking parameter for Gemini
+  if (!useOpenAI) {
+    payload.max_tokens = 32768;
+    payload.thinking = {
+      "budget_tokens": 128
+    };
+  } else {
+    payload.max_tokens = 4096;
   }
 
   const normalizedResponseFormat = normalizeResponseFormat({
@@ -312,11 +326,13 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
     payload.response_format = normalizedResponseFormat;
   }
 
+  // Use appropriate API key
+  const apiKey = useOpenAI ? ENV.openaiApiKey : ENV.forgeApiKey;
   const response = await fetch(resolveApiUrl(), {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      authorization: `Bearer ${ENV.forgeApiKey}`,
+      authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify(payload),
   });

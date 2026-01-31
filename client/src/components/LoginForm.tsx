@@ -23,9 +23,12 @@ interface LoginFormProps {
 
 export function LoginForm({ onSuccess }: LoginFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const utils = trpc.useUtils();
   
   const loginMutation = trpc.auth.login.useMutation({
-    onSuccess: () => {
+    onSuccess: async () => {
+      // Invalidate auth cache to fetch new user data
+      await utils.auth.me.invalidate();
       toast.success("Login realizado com sucesso!");
       onSuccess();
     },

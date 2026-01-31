@@ -146,3 +146,7 @@
 - [x] Corrigir título SEO (30-60 caracteres)
 - [x] Adicionar meta descrição (50-160 caracteres)
 - [x] Adicionar palavras-chave para SEO
+
+## Bugs Reportados
+- [x] Corrigir problema de redirecionamento após login - usuário fica na página inicial
+- [x] Integrar com conta ChatGPT do usuário (chave de API da OpenAI)
