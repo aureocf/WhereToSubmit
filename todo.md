@@ -365,3 +365,6 @@
 - [x] Manter apenas textarea para entrada de texto
 - [x] Simplificar interface com Card limpo e intuitivo
 - [x] Atualizar textos da interface (Home) para refletir mudança
+
+## Atualização de Texto - Seção "Como Funciona"
+- [x] Atualizar texto de "Faça o upload do seu artigo..." para "Cole o texto do seu artigo (título, abstract, palavras-chave)"

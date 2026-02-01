@@ -131,7 +131,7 @@ export default function Home() {
                 <div>
                   <h4 className="font-semibold mb-1">Envie seu artigo</h4>
                   <p className="text-sm text-gray-600">
-                    Faça upload do seu artigo científico em PDF ou DOCX
+                    Cole o texto do seu artigo (título, abstract, palavras-chave)
                   </p>
                 </div>
               </div>
