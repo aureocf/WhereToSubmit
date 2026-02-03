@@ -7,6 +7,7 @@ import { createUser, getUserByEmail, getLatestArticle, getAllArticles, createArt
 import { sendToGoogleSheets, formatGender, formatAcademicLevel } from "./googleSheets";
 import { sendArticleToGoogleSheets } from "./googleSheetsArticles";
 import { sendRecommendationToGoogleSheets } from "./googleSheetsRecommendations";
+import { generateRecommendationsPDF } from "./pdfGenerator";
 import { storagePut, storageGet } from "./storage";
 import { nanoid } from "nanoid";
 import { sendWelcomeEmail, notifyUserRegistration, sendPasswordResetEmail, sendPasswordResetConfirmationEmail, sendAnalysisCompleteEmail } from "./email";
@@ -704,6 +705,62 @@ export const appRouter = router({
           recommendations,
         };
       }),
+    exportPDF: protectedProcedure
+      .input(
+        z.object({
+          articleId: z.number(),
+        })
+      )
+      .mutation(async ({ input, ctx }) => {
+        // Get article
+        const article = await getArticleById(input.articleId);
+        
+        if (!article) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Artigo não encontrado.",
+          });
+        }
+
+        // Check if user owns the article
+        if (article.userId !== ctx.user.id) {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "Você não tem permissão para exportar este artigo.",
+          });
+        }
+
+        // Get recommendations
+        const recommendations = await getJournalRecommendations(input.articleId);
+        
+        if (recommendations.length === 0) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Este artigo ainda não possui recomendações. Analise o artigo primeiro.",
+          });
+        }
+
+        // Generate PDF
+        const pdfBuffer = await generateRecommendationsPDF(
+          {
+            title: article.title,
+            abstract: article.abstract,
+            keywords: article.keywords,
+            researchArea: article.researchArea,
+            academicLevel: article.academicLevel,
+          },
+          recommendations
+        );
+
+        // Convert buffer to base64 for transmission
+        const pdfBase64 = pdfBuffer.toString('base64');
+
+        return {
+          success: true,
+          pdfData: pdfBase64,
+          fileName: `recomendacoes-${article.title?.substring(0, 30) || 'artigo'}.pdf`,
+        };
+      }),
     delete: protectedProcedure
       .input(
         z.object({
@@ -840,6 +897,117 @@ export const appRouter = router({
         }
         
         return stats;
+      }),
+  }),
+  
+  submissionHistory: router({
+    /**
+     * Update submission status for a recommendation
+     */
+    updateStatus: protectedProcedure
+      .input(
+        z.object({
+          recommendationId: z.number(),
+          status: z.enum([
+            "not_submitted",
+            "preparing",
+            "submitted",
+            "under_review",
+            "revision_requested",
+            "accepted",
+            "rejected",
+            "withdrawn",
+          ]),
+          submissionDate: z.string().optional(),
+          responseDate: z.string().optional(),
+          notes: z.string().optional(),
+        })
+      )
+      .mutation(async ({ input, ctx }) => {
+        const { upsertSubmissionHistory } = await import('./submissionHistory');
+        
+        const result = await upsertSubmissionHistory(
+          ctx.user.id,
+          input.recommendationId,
+          input.status,
+          input.submissionDate,
+          input.responseDate,
+          input.notes
+        );
+        
+        if (!result) {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Falha ao atualizar status de submissão.",
+          });
+        }
+        
+        return {
+          success: true,
+          message: "✅ Status atualizado com sucesso!",
+        };
+      }),
+    
+    /**
+     * Get submission history for a specific recommendation
+     */
+    getForRecommendation: protectedProcedure
+      .input(
+        z.object({
+          recommendationId: z.number(),
+        })
+      )
+      .query(async ({ input, ctx }) => {
+        const { getSubmissionHistoryForRecommendation } = await import('./submissionHistory');
+        
+        const history = await getSubmissionHistoryForRecommendation(
+          ctx.user.id,
+          input.recommendationId
+        );
+        
+        return history;
+      }),
+    
+    /**
+     * Get all submission history for current user
+     */
+    getAll: protectedProcedure
+      .query(async ({ ctx }) => {
+        const { getAllSubmissionHistory } = await import('./submissionHistory');
+        
+        const history = await getAllSubmissionHistory(ctx.user.id);
+        
+        return history;
+      }),
+    
+    /**
+     * Delete submission history
+     */
+    delete: protectedProcedure
+      .input(
+        z.object({
+          recommendationId: z.number(),
+        })
+      )
+      .mutation(async ({ input, ctx }) => {
+        const { deleteSubmissionHistory } = await import('./submissionHistory');
+        
+        const success = await deleteSubmissionHistory(
+          ctx.user.id,
+          input.recommendationId
+        );
+        
+        if (!success) {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Falha ao deletar histórico.",
+          });
+        }
+        
+        return {
+          success: true,
+          message: "✅ Histórico deletado com sucesso!",
+        };
       }),
   }),
   

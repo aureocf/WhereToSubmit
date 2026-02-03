@@ -165,35 +165,38 @@ export default function Dashboard() {
     }
   };
 
-  const handleExportPDF = () => {
-    if (!latestArticle || !recommendationsData?.recommendations) return;
-
-    const academicLevelLabels = {
-      undergraduate: "Graduação",
-      masters: "Mestrado",
-      doctorate: "Doutorado",
-      postdoctorate: "Pós-Doutorado",
-    };
-
-    try {
-      generatePDFReport(
-        {
-          title: latestArticle.title || latestArticle.fileName || "Artigo sem título",
-          abstract: latestArticle.abstract || "",
-          researchArea: latestArticle.researchArea || "",
-          methodology: latestArticle.methodology || "",
-          keywords: latestArticle.keywords || "",
-          academicLevel: latestArticle.academicLevel ? academicLevelLabels[latestArticle.academicLevel] : "Não especificado",
-          uploadedAt: new Date(latestArticle.uploadedAt),
-        },
-        recommendationsData.recommendations,
-        user?.name || "Pesquisador"
-      );
+  const exportPDFMutation = trpc.articles.exportPDF.useMutation({
+    onSuccess: (data) => {
+      // Convert base64 to blob and download
+      const byteCharacters = atob(data.pdfData);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      const blob = new Blob([byteArray], { type: 'application/pdf' });
+      
+      // Create download link
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = data.fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      
       toast.success("✅ Relatório PDF exportado com sucesso!");
-    } catch (error) {
+    },
+    onError: (error) => {
       console.error("Error generating PDF:", error);
-      toast.error("❌ Falha ao gerar PDF. Tente novamente.");
-    }
+      toast.error("❌ " + (error.message || "Falha ao gerar PDF. Tente novamente."));
+    },
+  });
+
+  const handleExportPDF = () => {
+    if (!latestArticle?.id) return;
+    exportPDFMutation.mutate({ articleId: latestArticle.id });
   };
 
   if (authLoading) {
@@ -425,9 +428,14 @@ export default function Dashboard() {
                       onClick={handleExportPDF}
                       variant="outline"
                       size="sm"
+                      disabled={exportPDFMutation.isPending}
                     >
-                      <Download className="h-4 w-4 mr-2" />
-                      Exportar PDF
+                      {exportPDFMutation.isPending ? (
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      ) : (
+                        <Download className="h-4 w-4 mr-2" />
+                      )}
+                      {exportPDFMutation.isPending ? "Gerando..." : "Exportar PDF"}
                     </Button>
                   </div>
                   <CardDescription>

@@ -382,3 +382,17 @@
 - [x] Integrar envio automático ao salvar recomendações
 - [x] Criar aba "Recomendações de Revistas" no Google Sheets
 - [x] Integração automática funcional - novas recomendações serão enviadas automaticamente
+
+## Exportação de Recomendações em PDF
+- [x] Criar endpoint tRPC para gerar PDF de recomendações
+- [x] Implementar layout do PDF com dados do artigo e revistas
+- [x] Adicionar botão "Exportar PDF" na página de resultados
+- [x] Funcionalidade completa e operacional
+
+## Histórico de Submissões
+- [x] Criar tabela submission_history no schema
+- [x] Adicionar campos: recommendationId, status, submissionDate, responseDate, notes
+- [x] Criar procedimentos tRPC: updateStatus, getForRecommendation, getAll, delete
+- [x] Adicionar UI para marcar status nas recomendações (SubmissionStatusSelect)
+- [x] Integrar seleção de status na tabela de recomendações
+- [x] Sistema completo e funcional com 8 status diferentes

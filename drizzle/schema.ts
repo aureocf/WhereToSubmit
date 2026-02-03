@@ -1,4 +1,4 @@
-import { int, longtext, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { date, int, longtext, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -135,3 +135,31 @@ export const favoriteJournals = mysqlTable("favorite_journals", {
 
 export type FavoriteJournal = typeof favoriteJournals.$inferSelect;
 export type InsertFavoriteJournal = typeof favoriteJournals.$inferInsert;
+
+/**
+ * Submission history table
+ * Tracks user submissions to journals with status updates
+ */
+export const submissionHistory = mysqlTable("submission_history", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  recommendationId: int("recommendationId").notNull(),
+  status: mysqlEnum("status", [
+    "not_submitted",      // Não submetido
+    "preparing",          // Preparando submissão
+    "submitted",          // Submetido
+    "under_review",       // Em análise
+    "revision_requested", // Revisão solicitada
+    "accepted",           // Aceito
+    "rejected",           // Rejeitado
+    "withdrawn"           // Retirado
+  ]).notNull().default("not_submitted"),
+  submissionDate: date("submissionDate"), // Data de submissão
+  responseDate: date("responseDate"),     // Data de resposta da revista
+  notes: text("notes"),                   // Notas do usuário
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type SubmissionHistory = typeof submissionHistory.$inferSelect;
+export type InsertSubmissionHistory = typeof submissionHistory.$inferInsert;

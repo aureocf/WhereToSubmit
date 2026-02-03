@@ -92,6 +92,13 @@
       "when": 1769897601625,
       "tag": "0012_fine_puck",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "5",
+      "when": 1770097796709,
+      "tag": "0013_sturdy_vampiro",
+      "breakpoints": true
     }
   ]
 }

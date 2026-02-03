@@ -31,6 +31,7 @@ interface JournalComparisonTableProps {
 }
 
 import { exportToCSV, exportToExcel } from "@/lib/exportRecommendations";
+import { SubmissionStatusSelect } from "@/components/SubmissionStatusSelect";
 
 export function JournalComparisonTable({ recommendations, articleTitle = "Artigo" }: JournalComparisonTableProps) {
   const [searchTerm, setSearchTerm] = useState("");
@@ -232,13 +233,14 @@ export function JournalComparisonTable({ recommendations, articleTitle = "Artigo
               <TableHead className="text-center">Taxa Rejeição</TableHead>
               <TableHead className="text-center">Preço (R$)</TableHead>
               <TableHead className="text-center">Match Score</TableHead>
+              <TableHead className="w-[180px]">Status</TableHead>
               <TableHead className="text-right">Ações</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {filteredRecommendations.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={10} className="text-center text-gray-500 py-8">
+                <TableCell colSpan={11} className="text-center text-gray-500 py-8">
                   Nenhuma revista encontrada com os filtros aplicados.
                 </TableCell>
               </TableRow>
@@ -333,6 +335,9 @@ export function JournalComparisonTable({ recommendations, articleTitle = "Artigo
                     ) : (
                       <span className="text-gray-400">—</span>
                     )}
+                  </TableCell>
+                  <TableCell>
+                    <SubmissionStatusSelect recommendationId={rec.id} />
                   </TableCell>
                   <TableCell className="text-right">
                     {rec.submissionUrl && (
