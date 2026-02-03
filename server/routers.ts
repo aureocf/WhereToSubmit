@@ -5,6 +5,7 @@ import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import { createUser, getUserByEmail, getLatestArticle, getAllArticles, createArticle, deleteArticle, setPasswordResetToken, getUserByResetToken, resetUserPassword, updateArticleAnalysis, updateArticleStatus, saveJournalRecommendations, getJournalRecommendations, getArticleById, addFavoriteJournal, removeFavoriteJournal, getFavoriteJournals, isFavoriteJournal, getUserStatistics, updateUserProfile } from "./db";
 import { sendToGoogleSheets, formatGender, formatAcademicLevel } from "./googleSheets";
+import { sendArticleToGoogleSheets } from "./googleSheetsArticles";
 import { storagePut, storageGet } from "./storage";
 import { nanoid } from "nanoid";
 import { sendWelcomeEmail, notifyUserRegistration, sendPasswordResetEmail, sendPasswordResetConfirmationEmail, sendAnalysisCompleteEmail } from "./email";
@@ -416,6 +417,24 @@ export const appRouter = router({
           });
           console.log("[Article Text Submit] Database save successful");
 
+          // Get the article we just created to send to Google Sheets
+          const article = await getLatestArticle(ctx.user.id);
+          if (article) {
+            // Send to Google Sheets asynchronously (don't wait for it)
+            sendArticleToGoogleSheets({
+              id: article.id,
+              userId: article.userId,
+              title: article.title,
+              academicLevel: (ctx.user.academicLevel as string) || 'undergraduate',
+              submissionType: (article.submissionType as string) || 'text',
+              analysisStatus: (article.analysisStatus as string) || 'pending',
+              uploadedAt: article.uploadedAt,
+              extractedText: article.extractedText,
+            }).catch(error => {
+              console.error("[Article Text Submit] Failed to send to Google Sheets:", error);
+            });
+          }
+
           return {
             success: true,
             message: "✅ Texto recebido com sucesso. Clique em 'Analisar artigo' para continuar.",
@@ -792,6 +811,59 @@ export const appRouter = router({
         }
         
         return stats;
+      }),
+  }),
+  
+  admin: router({
+    /**
+     * Sync all existing articles to Google Sheets (one-time operation)
+     * This creates the "Artigos Enviados" sheet and populates it with existing data
+     */
+    syncArticlesToSheets: protectedProcedure
+      .mutation(async ({ ctx }) => {
+        try {
+          // Get all articles from database (admin sees all user's articles)
+          const allArticles = await getAllArticles(ctx.user.id);
+          
+          if (allArticles.length === 0) {
+            return {
+              success: true,
+              message: "Nenhum artigo para sincronizar.",
+              syncedCount: 0,
+            };
+          }
+
+          // Import sync function
+          const { syncAllArticlesToGoogleSheets } = await import('./googleSheetsArticles');
+          
+          // Transform articles to match expected format
+          const articlesData = allArticles.map(article => ({
+            id: article.id,
+            userId: article.userId,
+            title: article.title,
+            academicLevel: 'undergraduate', // Default since we don't have user data here
+            submissionType: (article.submissionType as string) || 'text',
+            analysisStatus: (article.analysisStatus as string) || 'pending',
+            uploadedAt: article.uploadedAt,
+            extractedText: article.extractedText,
+          }));
+          
+          // Sync all articles
+          const syncedCount = await syncAllArticlesToGoogleSheets(articlesData);
+          
+          return {
+            success: true,
+            message: `✅ ${syncedCount} de ${allArticles.length} artigos sincronizados com sucesso!`,
+            syncedCount,
+            totalArticles: allArticles.length,
+          };
+        } catch (error) {
+          console.error('[Admin] Failed to sync articles to Google Sheets:', error);
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Falha ao sincronizar artigos. Verifique os logs para mais detalhes.",
+          });
+        }
       }),
   }),
   

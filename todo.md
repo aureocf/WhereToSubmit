@@ -368,3 +368,10 @@
 
 ## Atualização de Texto - Seção "Como Funciona"
 - [x] Atualizar texto de "Faça o upload do seu artigo..." para "Cole o texto do seu artigo (título, abstract, palavras-chave)"
+
+## Integração Automática com Google Sheets - Artigos
+- [x] Criar função sendArticleToGoogleSheets para enviar artigos automaticamente
+- [x] Adicionar integração no procedimento submitText
+- [x] Configurar criação automática da aba "Artigos Enviados" na planilha existente
+- [x] Criar procedimento tRPC para sincronizar artigos existentes (one-time sync)
+- [x] Testar sincronização - 8 artigos enviados com sucesso ao Google Sheets

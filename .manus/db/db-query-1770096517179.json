@@ -1,0 +1,82 @@
+{
+  "query": "SELECT id, userId, title, academicLevel, submissionType, analysisStatus, DATE(uploadedAt) as uploadDate FROM articles LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2NWZEFqhssQNAd8.d086f8f164b2 --database UULSeC8CxraZaaSgJtL3Yi --execute SELECT id, userId, title, academicLevel, submissionType, analysisStatus, DATE(uploadedAt) as uploadDate FROM articles LIMIT 10;",
+  "rows": [
+    {
+      "id": "60041",
+      "userId": "60025",
+      "title": "NULL",
+      "academicLevel": "NULL",
+      "submissionType": "file",
+      "analysisStatus": "error",
+      "uploadDate": "2026-01-31"
+    },
+    {
+      "id": "60045",
+      "userId": "30007",
+      "title": "USO DE REALIDADE VIRTUAL NA REDUÇÃO DE SINTOMAS DE ANSIEDADE E DEPRESSÃO EM PACIENTES INTERNADOS COM INSUFICIÊNCIA CARDÍACA",
+      "academicLevel": "masters",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadDate": "2026-01-31"
+    },
+    {
+      "id": "90001",
+      "userId": "210001",
+      "title": "Análise Temporal das Notificações de Sífilis Adquirida em Mulheres Idosas no Brasil: 2014-2023",
+      "academicLevel": "doctorate",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadDate": "2026-02-01"
+    },
+    {
+      "id": "90002",
+      "userId": "210001",
+      "title": "Mixed Phenotype Acute Leukemia T/Myeloid Presenting in the Emergency Department: A Case Report from a Brazilian Public Hospital",
+      "academicLevel": "masters",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadDate": "2026-02-01"
+    },
+    {
+      "id": "120001",
+      "userId": "60025",
+      "title": "Miopatia Miofibrilar Tipo 9: Relato de Caso e Revisão de Literatura",
+      "academicLevel": "doctorate",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadDate": "2026-02-01"
+    },
+    {
+      "id": "150001",
+      "userId": "420001",
+      "title": "Sustained Attentional Impairment in Crohn’s Disease Is Associated with Disease Activity and Persists During Clinical Remission",
+      "academicLevel": "postdoctorate",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadDate": "2026-02-01"
+    },
+    {
+      "id": "180001",
+      "userId": "510001",
+      "title": "A terapia vibratória sistêmica pode melhorar a funcionalidade e a qualidade de vida de indivíduos com osteoartrite de joelho?",
+      "academicLevel": "masters",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadDate": "2026-02-02"
+    },
+    {
+      "id": "210001",
+      "userId": "720001",
+      "title": "Kirschner wires as an alternative to cannulated screws for the correction of hallux valgus (bunion) through the minimally invasive Chevron-Akin technique: A two-year randomized controlled trial",
+      "academicLevel": "postdoctorate",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadDate": "2026-02-03"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tuserId\ttitle\tacademicLevel\tsubmissionType\tanalysisStatus\tuploadDate\n60041\t60025\tNULL\tNULL\tfile\terror\t2026-01-31\n60045\t30007\tUSO DE REALIDADE VIRTUAL NA REDUÇÃO DE SINTOMAS DE ANSIEDADE E DEPRESSÃO EM PACIENTES INTERNADOS COM INSUFICIÊNCIA CARDÍACA\tmasters\ttext\tcomplete\t2026-01-31\n90001\t210001\tAnálise Temporal das Notificações de Sífilis Adquirida em Mulheres Idosas no Brasil: 2014-2023\tdoctorate\ttext\tcomplete\t2026-02-01\n90002\t210001\tMixed Phenotype Acute Leukemia T/Myeloid Presenting in the Emergency Department: A Case Report from a Brazilian Public Hospital\tmasters\ttext\tcomplete\t2026-02-01\n120001\t60025\tMiopatia Miofibrilar Tipo 9: Relato de Caso e Revisão de Literatura\tdoctorate\ttext\tcomplete\t2026-02-01\n150001\t420001\tSustained Attentional Impairment in Crohn’s Disease Is Associated with Disease Activity and Persists During Clinical Remission\tpostdoctorate\ttext\tcomplete\t2026-02-01\n180001\t510001\tA terapia vibratória sistêmica pode melhorar a funcionalidade e a qualidade de vida de indivíduos com osteoartrite de joelho?\tmasters\ttext\tcomplete\t2026-02-02\n210001\t720001\tKirschner wires as an alternative to cannulated screws for the correction of hallux valgus (bunion) through the minimally invasive Chevron-Akin technique: A two-year randomized controlled trial\tpostdoctorate\ttext\tcomplete\t2026-02-03\n",
+  "stderr": "",
+  "execution_time_ms": 59
+}
