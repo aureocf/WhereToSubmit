@@ -6,6 +6,7 @@ import { z } from "zod";
 import { createUser, getUserByEmail, getLatestArticle, getAllArticles, createArticle, deleteArticle, setPasswordResetToken, getUserByResetToken, resetUserPassword, updateArticleAnalysis, updateArticleStatus, saveJournalRecommendations, getJournalRecommendations, getArticleById, addFavoriteJournal, removeFavoriteJournal, getFavoriteJournals, isFavoriteJournal, getUserStatistics, updateUserProfile } from "./db";
 import { sendToGoogleSheets, formatGender, formatAcademicLevel } from "./googleSheets";
 import { sendArticleToGoogleSheets } from "./googleSheetsArticles";
+import { sendRecommendationToGoogleSheets } from "./googleSheetsRecommendations";
 import { storagePut, storageGet } from "./storage";
 import { nanoid } from "nanoid";
 import { sendWelcomeEmail, notifyUserRegistration, sendPasswordResetEmail, sendPasswordResetConfirmationEmail, sendAnalysisCompleteEmail } from "./email";
@@ -587,6 +588,34 @@ export const appRouter = router({
             };
           }));
           await saveJournalRecommendations(input.articleId, recsToSave);
+
+          // Send recommendations to Google Sheets asynchronously
+          const articleForSheets = await getArticleById(input.articleId);
+          if (articleForSheets) {
+            // Get saved recommendations with IDs from database
+            const savedRecommendations = await getJournalRecommendations(input.articleId);
+            
+            // Send each recommendation to Google Sheets
+            savedRecommendations.forEach(rec => {
+              sendRecommendationToGoogleSheets({
+                id: rec.id,
+                articleId: rec.articleId,
+                articleTitle: articleForSheets.title || undefined,
+                journalName: rec.journalName,
+                qualis: rec.qualis || null,
+                impactFactor: rec.impactFactor || null,
+                rejectionRate: rec.rejectionRate || null,
+                publicationTime: rec.publicationTime || null,
+                matchScore: rec.matchScore || null,
+                publicationFeeUSD: rec.publicationFeeUSD || null,
+                publicationFeeBRL: rec.publicationFeeBRL || null,
+                reasoning: rec.reasoning || null,
+                submissionUrl: rec.submissionUrl || null,
+              }).catch(error => {
+                console.error('[Article Analysis] Failed to send recommendation to Google Sheets:', error);
+              });
+            });
+          }
 
           // Send email notification
           if (ctx.user.email) {

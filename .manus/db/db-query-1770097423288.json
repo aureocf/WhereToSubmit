@@ -1,0 +1,15 @@
+{
+  "query": "SELECT COUNT(*) as total, MIN(id) as min_id, MAX(id) as max_id FROM journal_recommendations;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2NWZEFqhssQNAd8.d086f8f164b2 --database UULSeC8CxraZaaSgJtL3Yi --execute SELECT COUNT(*) as total, MIN(id) as min_id, MAX(id) as max_id FROM journal_recommendations;",
+  "rows": [
+    {
+      "total": "182",
+      "min_id": "124",
+      "max_id": "150027"
+    }
+  ],
+  "messages": [],
+  "stdout": "total\tmin_id\tmax_id\n182\t124\t150027\n",
+  "stderr": "",
+  "execution_time_ms": 72
+}

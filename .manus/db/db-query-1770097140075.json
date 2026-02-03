@@ -1,0 +1,70 @@
+{
+  "query": "SELECT \n  id, articleId, journalName, qualis, impactFactor, \n  rejectionRate, publicationTime, matchScore, publicationFeeUSD, publicationFeeBRL\nFROM journal_recommendations \nLIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2NWZEFqhssQNAd8.d086f8f164b2 --database UULSeC8CxraZaaSgJtL3Yi --execute SELECT \n  id, articleId, journalName, qualis, impactFactor, \n  rejectionRate, publicationTime, matchScore, publicationFeeUSD, publicationFeeBRL\nFROM journal_recommendations \nLIMIT 5;",
+  "rows": [
+    {
+      "id": "124",
+      "articleId": "60045",
+      "journalName": "Journal of Medical Internet Research",
+      "qualis": "A2",
+      "impactFactor": "5.43",
+      "rejectionRate": "70",
+      "publicationTime": "3-6 months",
+      "matchScore": "90",
+      "publicationFeeUSD": "2500",
+      "publicationFeeBRL": "R$ 13.000,00"
+    },
+    {
+      "id": "125",
+      "articleId": "60045",
+      "journalName": "JMIR Mental Health",
+      "qualis": "B1",
+      "impactFactor": "4.39",
+      "rejectionRate": "60",
+      "publicationTime": "3-4 months",
+      "matchScore": "88",
+      "publicationFeeUSD": "2700",
+      "publicationFeeBRL": "R$ 14.040,00"
+    },
+    {
+      "id": "126",
+      "articleId": "60045",
+      "journalName": "International Journal of Environmental Research and Public Health",
+      "qualis": "A3",
+      "impactFactor": "3.39",
+      "rejectionRate": "65",
+      "publicationTime": "3-6 months",
+      "matchScore": "84",
+      "publicationFeeUSD": "2000",
+      "publicationFeeBRL": "R$ 10.400,00"
+    },
+    {
+      "id": "127",
+      "articleId": "60045",
+      "journalName": "Frontiers in Psychology",
+      "qualis": "A2",
+      "impactFactor": "3.75",
+      "rejectionRate": "70",
+      "publicationTime": "4-7 months",
+      "matchScore": "82",
+      "publicationFeeUSD": "2850",
+      "publicationFeeBRL": "R$ 14.820,00"
+    },
+    {
+      "id": "128",
+      "articleId": "60045",
+      "journalName": "PLoS ONE",
+      "qualis": "A1",
+      "impactFactor": "3.24",
+      "rejectionRate": "80",
+      "publicationTime": "3-6 months",
+      "matchScore": "80",
+      "publicationFeeUSD": "1695",
+      "publicationFeeBRL": "R$ 8.814,00"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tarticleId\tjournalName\tqualis\timpactFactor\trejectionRate\tpublicationTime\tmatchScore\tpublicationFeeUSD\tpublicationFeeBRL\n124\t60045\tJournal of Medical Internet Research\tA2\t5.43\t70\t3-6 months\t90\t2500\tR$ 13.000,00\n125\t60045\tJMIR Mental Health\tB1\t4.39\t60\t3-4 months\t88\t2700\tR$ 14.040,00\n126\t60045\tInternational Journal of Environmental Research and Public Health\tA3\t3.39\t65\t3-6 months\t84\t2000\tR$ 10.400,00\n127\t60045\tFrontiers in Psychology\tA2\t3.75\t70\t4-7 months\t82\t2850\tR$ 14.820,00\n128\t60045\tPLoS ONE\tA1\t3.24\t80\t3-6 months\t80\t1695\tR$ 8.814,00\n",
+  "stderr": "",
+  "execution_time_ms": 76
+}

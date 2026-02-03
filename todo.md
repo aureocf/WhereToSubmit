@@ -375,3 +375,10 @@
 - [x] Configurar criação automática da aba "Artigos Enviados" na planilha existente
 - [x] Criar procedimento tRPC para sincronizar artigos existentes (one-time sync)
 - [x] Testar sincronização - 8 artigos enviados com sucesso ao Google Sheets
+
+## Nova Aba Google Sheets - Recomendações de Revistas
+- [x] Consultar estrutura de dados das recomendações no banco
+- [x] Criar função sendRecommendationsToGoogleSheets
+- [x] Integrar envio automático ao salvar recomendações
+- [x] Criar aba "Recomendações de Revistas" no Google Sheets
+- [x] Integração automática funcional - novas recomendações serão enviadas automaticamente

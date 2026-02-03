@@ -1,0 +1,8 @@
+{
+  "query": "SELECT \n  id, articleId, journalName, qualisScore, jcrImpactFactor, \n  acceptanceRate, publicationTime, matchScore, createdAt \nFROM journal_recommendations \nLIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2NWZEFqhssQNAd8.d086f8f164b2 --database UULSeC8CxraZaaSgJtL3Yi --execute SELECT \n  id, articleId, journalName, qualisScore, jcrImpactFactor, \n  acceptanceRate, publicationTime, matchScore, createdAt \nFROM journal_recommendations \nLIMIT 5;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'qualisscore' in 'field list'"
+  ]
+}

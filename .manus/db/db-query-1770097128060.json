@@ -1,0 +1,13 @@
+{
+  "query": "SELECT COUNT(*) as total FROM journal_recommendations;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2NWZEFqhssQNAd8.d086f8f164b2 --database UULSeC8CxraZaaSgJtL3Yi --execute SELECT COUNT(*) as total FROM journal_recommendations;",
+  "rows": [
+    {
+      "total": "182"
+    }
+  ],
+  "messages": [],
+  "stdout": "total\n182\n",
+  "stderr": "",
+  "execution_time_ms": 59
+}
