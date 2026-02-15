@@ -396,3 +396,10 @@
 - [x] Adicionar UI para marcar status nas recomendações (SubmissionStatusSelect)
 - [x] Integrar seleção de status na tabela de recomendações
 - [x] Sistema completo e funcional com 8 status diferentes
+
+## Recriar Planilha Google Sheets
+- [x] Criar nova planilha "Cadastros - WhereToSubmit" no Google Drive
+- [x] Atualizar secret GOOGLE_SHEETS_SPREADSHEET_ID com novo ID
+- [x] Sincronizar artigos existentes para a nova planilha (19 artigos)
+- [x] Sincronizar recomendações existentes para a nova planilha (468 recomendações)
+- [x] Planilha totalmente funcional e sincronizada

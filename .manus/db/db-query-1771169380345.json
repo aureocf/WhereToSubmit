@@ -1,0 +1,205 @@
+{
+  "query": "SELECT id, title, academicLevel, submissionType, analysisStatus, uploadedAt, SUBSTRING(extractedText, 1, 200) as resumo FROM articles ORDER BY uploadedAt DESC;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2NWZEFqhssQNAd8.d086f8f164b2 --database UULSeC8CxraZaaSgJtL3Yi --execute SELECT id, title, academicLevel, submissionType, analysisStatus, uploadedAt, SUBSTRING(extractedText, 1, 200) as resumo FROM articles ORDER BY uploadedAt DESC;",
+  "rows": [
+    {
+      "id": "480001",
+      "title": "Effects of Propofol vs Sevoflurane on Postoperative Cognitive Function: A Randomized, Double-Blind Study",
+      "academicLevel": "doctorate",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadedAt": "2026-02-13 19:13:18",
+      "resumo": "Abstract"
+    },
+    {
+      "id": "450001",
+      "title": "Antirretroviral therapy relationship with prematurity and birthweight: an integrative review",
+      "academicLevel": "postdoctorate",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadedAt": "2026-02-13 11:56:48",
+      "resumo": "Title: Antirretroviral therapy relationship with prematurity and birthweight: an integrative review"
+    },
+    {
+      "id": "420001",
+      "title": "Psychostimulants And Non-pharmacological Treatments For Apathy In Alzheimer's: A Systematic Review And Meta-analysis",
+      "academicLevel": "postdoctorate",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadedAt": "2026-02-11 23:35:44",
+      "resumo": "Psychostimulants And Non-pharmacological Treatments For Apathy In Alzheimer's: A Systematic Review And Meta-analysis"
+    },
+    {
+      "id": "390001",
+      "title": "Does community violence hinder leisure-time physical activity? A population-based study in Rio de Janeiro, Brazil",
+      "academicLevel": "doctorate",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadedAt": "2026-02-10 19:41:36",
+      "resumo": "Does community violence hinder leisure-time physical activity? A population-based study in Rio de Janeiro, Brazil"
+    },
+    {
+      "id": "360001",
+      "title": "REM Sleep Behavior Disorder and Parkinson’s Disease: A Narrative Review",
+      "academicLevel": "postdoctorate",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadedAt": "2026-02-09 20:00:34",
+      "resumo": "Background"
+    },
+    {
+      "id": "330002",
+      "title": "Avaliação do intervalo QT e dispersão do intervalo QT em pacientes portadores de Distrofia Muscular de Duchenne subclínicos",
+      "academicLevel": "masters",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadedAt": "2026-02-08 20:10:52",
+      "resumo": "Título: Avaliação do intervalo QT e dispersão do intervalo QT em pacientes portadores de Distrofia Muscular de Duchenne subclínicos"
+    },
+    {
+      "id": "330001",
+      "title": "Correlação entre Bem Estar Espiritual, e suas dimensões, com sintomas de ansiedade em população socialmente vulnerável",
+      "academicLevel": "masters",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadedAt": "2026-02-08 20:03:27",
+      "resumo": "Título: Correlação entre Bem Estar Espiritual, e suas dimensões, com sintomas de ansiedade em população socialmente vulnerável"
+    },
+    {
+      "id": "300001",
+      "title": "Consumer Perceptions of Kombucha: Knowledge, Preferences, and Consumption Motivations",
+      "academicLevel": "masters",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadedAt": "2026-02-06 15:20:12",
+      "resumo": "Consumer Perceptions of Kombucha: Knowledge, Preferences, and Consumption Motivations"
+    },
+    {
+      "id": "270001",
+      "title": "A aplicação da Realidade Virtual em contexto de internação prolongada: um Estudo de Caso",
+      "academicLevel": "masters",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadedAt": "2026-02-05 17:43:29",
+      "resumo": "A aplicação da Realidade Virtual em contexto de internação prolongada: um Estudo de Caso"
+    },
+    {
+      "id": "240002",
+      "title": "THERANOSTICS BY SURFACE-MODIFIED MAGNETIC NANOPARTICLES: FROM MESENCHYMAL CELL TRACKING TO TUMOR HYPERTHERMIA",
+      "academicLevel": "postdoctorate",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadedAt": "2026-02-04 18:45:35",
+      "resumo": "Title: THERANOSTICS BY SURFACE-MODIFIED MAGNETIC NANOPARTICLES: FROM MESENCHYMAL CELL TRACKING TO TUMOR HYPERTHERMIA"
+    },
+    {
+      "id": "240001",
+      "title": "Aminosilane-Functionalized Superparamagnetic Iron Oxide Nanoparticles for Biomedical Applications",
+      "academicLevel": "doctorate",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadedAt": "2026-02-04 18:33:06",
+      "resumo": "Advanced nanomaterials have opened new frontiers in biomedical research, particularly in diagnostics and therapeutics. Among them, superparamagnetic iron oxide nanoparticles (SPIONs) have attracted si"
+    },
+    {
+      "id": "210001",
+      "title": "Kirschner wires as an alternative to cannulated screws for the correction of hallux valgus (bunion) through the minimally invasive Chevron-Akin technique: A two-year randomized controlled trial",
+      "academicLevel": "postdoctorate",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadedAt": "2026-02-03 00:52:58",
+      "resumo": "Kirschner wires as an alternative to cannulated screws for the correction of hallux valgus (bunion) through the minimally invasive Chevron-Akin technique: A two-year randomized controlled trial"
+    },
+    {
+      "id": "180001",
+      "title": "A terapia vibratória sistêmica pode melhorar a funcionalidade e a qualidade de vida de indivíduos com osteoartrite de joelho?",
+      "academicLevel": "masters",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadedAt": "2026-02-02 00:14:11",
+      "resumo": "A terapia vibratória sistêmica pode melhora a funcionalidade e a qualidade de vida de indivíduos com osteoartrite de joelho? "
+    },
+    {
+      "id": "150001",
+      "title": "Sustained Attentional Impairment in Crohn’s Disease Is Associated with Disease Activity and Persists During Clinical Remission",
+      "academicLevel": "postdoctorate",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadedAt": "2026-02-01 13:08:11",
+      "resumo": ""
+    },
+    {
+      "id": "120001",
+      "title": "Miopatia Miofibrilar Tipo 9: Relato de Caso e Revisão de Literatura",
+      "academicLevel": "doctorate",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadedAt": "2026-02-01 02:49:06",
+      "resumo": "MIOPATIA MIOFIBRILAR TIPO 9: RELATO DE CASO E REVISÃO DE LITERATURA"
+    },
+    {
+      "id": "90002",
+      "title": "Mixed Phenotype Acute Leukemia T/Myeloid Presenting in the Emergency Department: A Case Report from a Brazilian Public Hospital",
+      "academicLevel": "masters",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadedAt": "2026-02-01 01:07:42",
+      "resumo": "Mixed Phenotype Acute Leukemia T/Myeloid Presenting in the Emergency Department: A Case Report from a Brazilian Public Hospital"
+    },
+    {
+      "id": "90001",
+      "title": "Análise Temporal das Notificações de Sífilis Adquirida em Mulheres Idosas no Brasil: 2014-2023",
+      "academicLevel": "doctorate",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadedAt": "2026-02-01 00:39:36",
+      "resumo": "Objetivo: Analisar a tendência temporal das notificações de sífilis adquirida em mulheres com 60 anos ou mais no Brasil, no período de 2014 a 2023, segundo faixas etárias e regiões do país. Métodos: T"
+    },
+    {
+      "id": "60045",
+      "title": "USO DE REALIDADE VIRTUAL NA REDUÇÃO DE SINTOMAS DE ANSIEDADE E DEPRESSÃO EM PACIENTES INTERNADOS COM INSUFICIÊNCIA CARDÍACA",
+      "academicLevel": "masters",
+      "submissionType": "text",
+      "analysisStatus": "complete",
+      "uploadedAt": "2026-01-31 22:38:33",
+      "resumo": "USO DA REALIDADE VIRTUAL NA REDUÇÃO DE SINTOMAS DE ANSIEDADE E DEPRESSÃO EM PACIENTES INTERNADOS COM INSUFICIÊNCIA CARDÍACA"
+    },
+    {
+      "id": "60041",
+      "title": "NULL",
+      "academicLevel": "NULL",
+      "submissionType": "file",
+      "analysisStatus": "error",
+      "uploadedAt": "2026-01-31 22:25:38",
+      "resumo": "NULL"
+    }
+  ],
+  "messages": [
+    "Background: Cognitive changes following minor surgery are frequently subtle and under detected, which contributes to ongoing debate regarding their clinical significance. These alterations h",
+    "Abstract: Antiretroviral therapy (ART) is widely used to prevent vertical transmission of HIV; ",
+    "how",
+    "Abstract:",
+    "Background: Apathy is a common neuropsychiatric symptom associated with",
+    "While substantial literature has examined the role of social environments in shaping ",
+    "REM sleep behavior disorder (RBD) is increasingly recognized as one of the most robust prodromal manifestations of α-synucleinopathies, particularly Parkinson’s disease (PD). Characterized ",
+    "Introdução: Distrofia Muscular de Duchenne (DMD) é uma distrofinopat",
+    "Introdução: A ansiedade é um transtorno mental altamente prevalente, espe",
+    "Abstract",
+    "The beverage sector reflects the growing demand for healthy options, with kombucha",
+    "standing out. Researc",
+    "Resumo: A internação hospitalar prolongada está associada a sofrimento psicológico, sentimentos de medo e ansi",
+    "ABSTRACT",
+    "Advanced nanomaterials have opened new frontiers in biomedical research, ",
+    "Abstr",
+    "Sustained Attentional Impairment in Crohn’s Disease Is Associated with Disease Activity and Persists During Clinical Remission.",
+    "Authors:",
+    "Andreza Maia Pereira¹, Juliana Janeiro Schmidt¹, Carlos Ed",
+    "A Miopatia Miofibrilar tipo 9 (MFM9) é uma doença neuromuscular hereditária rara, pertencente ao grupo das miopatias miofibrilares,",
+    "INTRODUCTION",
+    "Mixed phenotype acute leukemias (MPAL) are rare neoplasms t",
+    "Aureo do Carmo Filho, Mateus E.M. Salerno, Max K. Fakoury, Victor S. G. Cunh"
+  ],
+  "stdout": "id\ttitle\tacademicLevel\tsubmissionType\tanalysisStatus\tuploadedAt\tresumo\n480001\tEffects of Propofol vs Sevoflurane on Postoperative Cognitive Function: A Randomized, Double-Blind Study\tdoctorate\ttext\tcomplete\t2026-02-13 19:13:18\tAbstract\n\nBackground: Cognitive changes following minor surgery are frequently subtle and under detected, which contributes to ongoing debate regarding their clinical significance. These alterations h\n450001\tAntirretroviral therapy relationship with prematurity and birthweight: an integrative review\tpostdoctorate\ttext\tcomplete\t2026-02-13 11:56:48\tTitle: Antirretroviral therapy relationship with prematurity and birthweight: an integrative review\n\nAbstract: Antiretroviral therapy (ART) is widely used to prevent vertical transmission of HIV; \nhow\n420001\tPsychostimulants And Non-pharmacological Treatments For Apathy In Alzheimer's: A Systematic Review And Meta-analysis\tpostdoctorate\ttext\tcomplete\t2026-02-11 23:35:44\tPsychostimulants And Non-pharmacological Treatments For Apathy In Alzheimer's: A Systematic Review And Meta-analysis\n\nAbstract:\n\nBackground: Apathy is a common neuropsychiatric symptom associated with\n390001\tDoes community violence hinder leisure-time physical activity? A population-based study in Rio de Janeiro, Brazil\tdoctorate\ttext\tcomplete\t2026-02-10 19:41:36\tDoes community violence hinder leisure-time physical activity? A population-based study in Rio de Janeiro, Brazil\n\nWhile substantial literature has examined the role of social environments in shaping \n360001\tREM Sleep Behavior Disorder and Parkinson’s Disease: A Narrative Review\tpostdoctorate\ttext\tcomplete\t2026-02-09 20:00:34\tBackground\nREM sleep behavior disorder (RBD) is increasingly recognized as one of the most robust prodromal manifestations of α-synucleinopathies, particularly Parkinson’s disease (PD). Characterized \n330002\tAvaliação do intervalo QT e dispersão do intervalo QT em pacientes portadores de Distrofia Muscular de Duchenne subclínicos\tmasters\ttext\tcomplete\t2026-02-08 20:10:52\tTítulo: Avaliação do intervalo QT e dispersão do intervalo QT em pacientes portadores de Distrofia Muscular de Duchenne subclínicos\nIntrodução: Distrofia Muscular de Duchenne (DMD) é uma distrofinopat\n330001\tCorrelação entre Bem Estar Espiritual, e suas dimensões, com sintomas de ansiedade em população socialmente vulnerável\tmasters\ttext\tcomplete\t2026-02-08 20:03:27\tTítulo: Correlação entre Bem Estar Espiritual, e suas dimensões, com sintomas de ansiedade em população socialmente vulnerável\nIntrodução: A ansiedade é um transtorno mental altamente prevalente, espe\n300001\tConsumer Perceptions of Kombucha: Knowledge, Preferences, and Consumption Motivations\tmasters\ttext\tcomplete\t2026-02-06 15:20:12\tConsumer Perceptions of Kombucha: Knowledge, Preferences, and Consumption Motivations\n\nAbstract\nThe beverage sector reflects the growing demand for healthy options, with kombucha\nstanding out. Researc\n270001\tA aplicação da Realidade Virtual em contexto de internação prolongada: um Estudo de Caso\tmasters\ttext\tcomplete\t2026-02-05 17:43:29\tA aplicação da Realidade Virtual em contexto de internação prolongada: um Estudo de Caso\n\nResumo: A internação hospitalar prolongada está associada a sofrimento psicológico, sentimentos de medo e ansi\n240002\tTHERANOSTICS BY SURFACE-MODIFIED MAGNETIC NANOPARTICLES: FROM MESENCHYMAL CELL TRACKING TO TUMOR HYPERTHERMIA\tpostdoctorate\ttext\tcomplete\t2026-02-04 18:45:35\tTitle: THERANOSTICS BY SURFACE-MODIFIED MAGNETIC NANOPARTICLES: FROM MESENCHYMAL CELL TRACKING TO TUMOR HYPERTHERMIA\n\nABSTRACT\nAdvanced nanomaterials have opened new frontiers in biomedical research, \n240001\tAminosilane-Functionalized Superparamagnetic Iron Oxide Nanoparticles for Biomedical Applications\tdoctorate\ttext\tcomplete\t2026-02-04 18:33:06\tAdvanced nanomaterials have opened new frontiers in biomedical research, particularly in diagnostics and therapeutics. Among them, superparamagnetic iron oxide nanoparticles (SPIONs) have attracted si\n210001\tKirschner wires as an alternative to cannulated screws for the correction of hallux valgus (bunion) through the minimally invasive Chevron-Akin technique: A two-year randomized controlled trial\tpostdoctorate\ttext\tcomplete\t2026-02-03 00:52:58\tKirschner wires as an alternative to cannulated screws for the correction of hallux valgus (bunion) through the minimally invasive Chevron-Akin technique: A two-year randomized controlled trial\n\nAbstr\n180001\tA terapia vibratória sistêmica pode melhorar a funcionalidade e a qualidade de vida de indivíduos com osteoartrite de joelho?\tmasters\ttext\tcomplete\t2026-02-02 00:14:11\tA terapia vibratória sistêmica pode melhora a funcionalidade e a qualidade de vida de indivíduos com osteoartrite de joelho? \n150001\tSustained Attentional Impairment in Crohn’s Disease Is Associated with Disease Activity and Persists During Clinical Remission\tpostdoctorate\ttext\tcomplete\t2026-02-01 13:08:11\t\n \nSustained Attentional Impairment in Crohn’s Disease Is Associated with Disease Activity and Persists During Clinical Remission.\n\n\nAuthors:\nAndreza Maia Pereira¹, Juliana Janeiro Schmidt¹, Carlos Ed\n120001\tMiopatia Miofibrilar Tipo 9: Relato de Caso e Revisão de Literatura\tdoctorate\ttext\tcomplete\t2026-02-01 02:49:06\tMIOPATIA MIOFIBRILAR TIPO 9: RELATO DE CASO E REVISÃO DE LITERATURA\n\nA Miopatia Miofibrilar tipo 9 (MFM9) é uma doença neuromuscular hereditária rara, pertencente ao grupo das miopatias miofibrilares,\n90002\tMixed Phenotype Acute Leukemia T/Myeloid Presenting in the Emergency Department: A Case Report from a Brazilian Public Hospital\tmasters\ttext\tcomplete\t2026-02-01 01:07:42\tMixed Phenotype Acute Leukemia T/Myeloid Presenting in the Emergency Department: A Case Report from a Brazilian Public Hospital\nINTRODUCTION\nMixed phenotype acute leukemias (MPAL) are rare neoplasms t\n90001\tAnálise Temporal das Notificações de Sífilis Adquirida em Mulheres Idosas no Brasil: 2014-2023\tdoctorate\ttext\tcomplete\t2026-02-01 00:39:36\tObjetivo: Analisar a tendência temporal das notificações de sífilis adquirida em mulheres com 60 anos ou mais no Brasil, no período de 2014 a 2023, segundo faixas etárias e regiões do país. Métodos: T\n60045\tUSO DE REALIDADE VIRTUAL NA REDUÇÃO DE SINTOMAS DE ANSIEDADE E DEPRESSÃO EM PACIENTES INTERNADOS COM INSUFICIÊNCIA CARDÍACA\tmasters\ttext\tcomplete\t2026-01-31 22:38:33\tUSO DA REALIDADE VIRTUAL NA REDUÇÃO DE SINTOMAS DE ANSIEDADE E DEPRESSÃO EM PACIENTES INTERNADOS COM INSUFICIÊNCIA CARDÍACA\nAureo do Carmo Filho, Mateus E.M. Salerno, Max K. Fakoury, Victor S. G. Cunh\n60041\tNULL\tNULL\tfile\terror\t2026-01-31 22:25:38\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 1514
+}
