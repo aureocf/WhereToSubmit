@@ -403,3 +403,10 @@
 - [x] Sincronizar artigos existentes para a nova planilha (19 artigos)
 - [x] Sincronizar recomendações existentes para a nova planilha (468 recomendações)
 - [x] Planilha totalmente funcional e sincronizada
+
+## Integração Automática - Cadastro de Usuários ao Google Sheets
+- [x] Verificar onde usuários são cadastrados no sistema
+- [x] Função sendToGoogleSheets já existe e está integrada
+- [x] Envio automático já implementado no processo de cadastro
+- [x] Sincronizar usuários existentes para a planilha (31 usuários)
+- [x] Sistema funcional - novos cadastros serão enviados automaticamente
