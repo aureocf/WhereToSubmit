@@ -410,3 +410,10 @@
 - [x] Envio automático já implementado no processo de cadastro
 - [x] Sincronizar usuários existentes para a planilha (31 usuários)
 - [x] Sistema funcional - novos cadastros serão enviados automaticamente
+
+## BUG: Novos Usuários Não Aparecem na Planilha
+- [x] Verificar logs do servidor para erros de Google Sheets
+- [x] Identificar problema: código usava ID antigo da planilha
+- [x] Atualizar SPREADSHEET_ID hardcoded em 3 arquivos (googleSheets.ts, googleSheetsArticles.ts, googleSheetsRecommendations.ts)
+- [x] Sincronizar usuário faltante (brunofarnetano@yahoo.com.br)
+- [x] Bug resolvido - novos cadastros funcionarão automaticamente

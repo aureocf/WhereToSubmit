@@ -16,7 +16,7 @@ interface RecommendationData {
   submissionUrl: string | null;
 }
 
-const SPREADSHEET_ID = process.env.GOOGLE_SHEETS_SPREADSHEET_ID || '';
+const SPREADSHEET_ID = process.env.GOOGLE_SHEETS_SPREADSHEET_ID || '10-LYjVtpXtUAzHe0Fddshg07rWDRF9dHzB6dh49eRM4';
 const SERVICE_ACCOUNT_JSON = process.env.GOOGLE_SERVICE_ACCOUNT_JSON || '';
 
 /**

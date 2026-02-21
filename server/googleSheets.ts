@@ -13,7 +13,7 @@ interface UserRegistrationData {
   verificationStatus: string;
 }
 
-const SPREADSHEET_ID = process.env.GOOGLE_SHEETS_SPREADSHEET_ID || '';
+const SPREADSHEET_ID = process.env.GOOGLE_SHEETS_SPREADSHEET_ID || '10-LYjVtpXtUAzHe0Fddshg07rWDRF9dHzB6dh49eRM4';
 const SERVICE_ACCOUNT_JSON = process.env.GOOGLE_SERVICE_ACCOUNT_JSON || '';
 
 /**
@@ -40,6 +40,9 @@ function getAuthClient() {
  * Owner: aureocf@gmail.com
  */
 export async function sendToGoogleSheets(data: UserRegistrationData): Promise<boolean> {
+  console.log('[Google Sheets] Attempting to send user data...');
+  console.log('[Google Sheets] SPREADSHEET_ID:', SPREADSHEET_ID);
+  
   if (!SPREADSHEET_ID || !SERVICE_ACCOUNT_JSON) {
     console.warn('[Google Sheets] Missing credentials');
     return false;
