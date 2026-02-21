@@ -417,3 +417,9 @@
 - [x] Atualizar SPREADSHEET_ID hardcoded em 3 arquivos (googleSheets.ts, googleSheetsArticles.ts, googleSheetsRecommendations.ts)
 - [x] Sincronizar usuário faltante (brunofarnetano@yahoo.com.br)
 - [x] Bug resolvido - novos cadastros funcionarão automaticamente
+
+## BUG: Artigos e Recomendações Não Aparecem na Planilha
+- [x] Verificar últimos artigos e recomendações no banco de dados
+- [x] Sincronizar 27 artigos para a planilha (incluindo 3 novos de 21/02)
+- [x] Sincronizar 673 recomendações para a planilha
+- [x] Planilha totalmente atualizada com todos os dados

@@ -1,0 +1,40 @@
+{
+  "query": "SELECT id, title, academicLevel, uploadedAt FROM articles ORDER BY uploadedAt DESC LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2NWZEFqhssQNAd8.d086f8f164b2 --database UULSeC8CxraZaaSgJtL3Yi --execute SELECT id, title, academicLevel, uploadedAt FROM articles ORDER BY uploadedAt DESC LIMIT 5;",
+  "rows": [
+    {
+      "id": "660003",
+      "title": "INSUFICIENCIA CARDIACA E DESFECHOS EM UNIDADE DE TERAPIA INTENSIVA: PERFIL CLINICO, COMORBIDADES E EVOLUÇAO INTRA-HOSPITALAR",
+      "academicLevel": "doctorate",
+      "uploadedAt": "2026-02-21 20:51:34"
+    },
+    {
+      "id": "660002",
+      "title": "Insuficiência Cardíaca e Desfechos em Unidade de Terapia Intensiva: Perfil Clínico, Comorbidades e Evolução Intra-Hospitalar",
+      "academicLevel": "doctorate",
+      "uploadedAt": "2026-02-21 20:45:49"
+    },
+    {
+      "id": "660001",
+      "title": "USO DE REALIDADE VIRTUAL NA REDUÇAO DE SINTOMAS DE ANSIEDADE E DEPRESSAO EM PACIENTES INTERNADOS COM INSUFICIENCIA CARDIACA",
+      "academicLevel": "doctorate",
+      "uploadedAt": "2026-02-21 20:35:35"
+    },
+    {
+      "id": "630001",
+      "title": "Self-reported ADHD diagnosis and cognitive enhancers use among medical students in Brazil",
+      "academicLevel": "undergraduate",
+      "uploadedAt": "2026-02-20 17:53:52"
+    },
+    {
+      "id": "600001",
+      "title": "Diagnóstico de TDAH por autorrelato e uso de psicoestimulantes entre estudantes de medicina no interior do Brasil",
+      "academicLevel": "undergraduate",
+      "uploadedAt": "2026-02-20 17:03:54"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tacademicLevel\tuploadedAt\n660003\tINSUFICIENCIA CARDIACA E DESFECHOS EM UNIDADE DE TERAPIA INTENSIVA: PERFIL CLINICO, COMORBIDADES E EVOLUÇAO INTRA-HOSPITALAR\tdoctorate\t2026-02-21 20:51:34\n660002\tInsuficiência Cardíaca e Desfechos em Unidade de Terapia Intensiva: Perfil Clínico, Comorbidades e Evolução Intra-Hospitalar\tdoctorate\t2026-02-21 20:45:49\n660001\tUSO DE REALIDADE VIRTUAL NA REDUÇAO DE SINTOMAS DE ANSIEDADE E DEPRESSAO EM PACIENTES INTERNADOS COM INSUFICIENCIA CARDIACA\tdoctorate\t2026-02-21 20:35:35\n630001\tSelf-reported ADHD diagnosis and cognitive enhancers use among medical students in Brazil\tundergraduate\t2026-02-20 17:53:52\n600001\tDiagnóstico de TDAH por autorrelato e uso de psicoestimulantes entre estudantes de medicina no interior do Brasil\tundergraduate\t2026-02-20 17:03:54\n",
+  "stderr": "",
+  "execution_time_ms": 99
+}
